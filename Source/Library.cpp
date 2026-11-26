@@ -66,7 +66,7 @@ void Library::scanFactory()
         {
             auto len = (juce::int64) in.readInt64();
             juce::MemoryBlock mb;
-            in.readIntoMemoryBlock (mb, (ssize_t) len);
+            in.readIntoMemoryBlock (mb, (int) len);
             json = juce::JSON::parse (mb.toString());
             dataStart = 16 + len;
         }
@@ -185,7 +185,7 @@ std::shared_ptr<SampleData> Library::load (const LibraryEntry& e)
         juce::FileInputStream in (e.file);
         if (! in.openedOk() || ! in.setPosition (e.packOffset)) return nullptr;
         juce::MemoryBlock mb;
-        in.readIntoMemoryBlock (mb, (ssize_t) e.packSize);
+        in.readIntoMemoryBlock (mb, (int) e.packSize);
         r.reset (formats.createReaderFor (std::make_unique<juce::MemoryInputStream> (mb, true)));
     }
     else

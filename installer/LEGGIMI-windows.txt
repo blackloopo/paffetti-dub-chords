@@ -1,0 +1,18 @@
+PAFFETTI DUB CHORDS - INSTALLAZIONE SU WINDOWS
+
+1. Fai doppio clic su "Paffetti Dub Chords Setup.exe".
+2. Se compare la schermata blu "Windows ha protetto il PC" (SmartScreen):
+   clicca "Ulteriori informazioni" e poi "Esegui comunque".
+   Succede perché l'installer non è firmato con un certificato a pagamento.
+3. Conferma con "Sì" la richiesta di permessi e segui l'installer fino alla fine.
+4. In Ableton Live: Options > Preferences > Plug-Ins, attiva
+   "Use VST3 Plug-In System Folders" e clicca "Rescan".
+   Lo trovi negli strumenti sotto Black Loops.
+
+Requisiti: Windows 10 o 11 a 64 bit.
+Per disinstallarlo: Impostazioni > App > Paffetti Dub Chords > Disinstalla.
+
+---
+INSTALL (EN)
+Double-click the Setup. If SmartScreen appears: "More info" > "Run anyway".
+Then rescan VST3 plugins in your DAW (under Black Loops). Windows 10/11 64-bit.

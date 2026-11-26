@@ -39,6 +39,12 @@ set(PDC_LIBS
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags)
 
+if(APPLE)
+    set(PDC_FORMATS VST3 AU)
+else()
+    set(PDC_FORMATS VST3)
+endif()
+
 if(PDC_BUILD_PLUGIN)
     juce_add_plugin(PaffettiDubChords
         COMPANY_NAME "Black Loops"
@@ -46,7 +52,7 @@ if(PDC_BUILD_PLUGIN)
         BUNDLE_ID com.blackloops.paffettidubchords
         PLUGIN_MANUFACTURER_CODE Blkl
         PLUGIN_CODE Pdch
-        FORMATS VST3 AU
+        FORMATS ${PDC_FORMATS}
         PRODUCT_NAME "Paffetti Dub Chords"
         IS_SYNTH TRUE
         NEEDS_MIDI_INPUT TRUE

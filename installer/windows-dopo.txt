@@ -1,0 +1,14 @@
+﻿PAFFETTI DUB CHORDS - FATTO!
+
+Il plugin VST3 (con i 290 stab e i 90 preset) è stato installato in:
+C:\Program Files\Common Files\VST3\Paffetti Dub Chords.vst3
+
+In Ableton Live:
+Options > Preferences > Plug-Ins: attiva "Use VST3 Plug-In System Folders",
+poi clicca "Rescan". Lo trovi negli strumenti sotto Black Loops.
+
+C3 suona lo stab alla sua altezza originale, gli altri tasti traspongono l'accordo.
+
+---
+Done! The VST3 plugin is installed in C:\Program Files\Common Files\VST3.
+In your DAW, rescan plugins: you'll find it under Black Loops.

@@ -1,9 +1,6 @@
 name: Compila per Mac (Intel)
 
 on:
-  push:
-    branches: [ main ]
-    paths-ignore: [ 'builds/**' ]
   workflow_dispatch:
 
 permissions:

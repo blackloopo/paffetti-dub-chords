@@ -1,0 +1,108 @@
+name: Compila per Windows
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scarica JUCE
+        id: juce
+        run: git clone --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Configura
+        id: cfg
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64 2>&1 | tee log-configura.txt
+
+      - name: Compila
+        id: build
+        run: |
+          set -o pipefail
+          cmake --build build --config Release --parallel 4 2>&1 | tee log-compila.txt
+
+      - name: Inserisci la libreria nel plugin
+        id: pack
+        run: |
+          set -e
+          B="build/PaffettiDubChords_artefacts/Release/VST3/Paffetti Dub Chords.vst3"
+          python tools/make_pack.py Samples Samples.pdcpak 2>&1 | tee log-pack.txt
+          mkdir -p "$B/Contents/Resources"
+          cp Samples.pdcpak "$B/Contents/Resources/Samples.pdcpak"
+          find "$B" -type f | tee log-bundle.txt
+
+      - name: Test pluginval (VST3, apre anche l'interfaccia)
+        id: pluginval
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          set -o pipefail
+          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          unzip -q -o pluginval.zip -d pv
+          ./pv/pluginval.exe --strictness-level 5 --validate-in-process --timeout-ms 120000 \
+            "build/PaffettiDubChords_artefacts/Release/VST3/Paffetti Dub Chords.vst3" 2>&1 | tee log-pluginval.txt
+
+      - name: Crea l'installer
+        id: inno
+        run: |
+          set -e
+          VER=$(grep -m1 -oE 'VERSION [0-9.]+' CMakeLists.txt | cut -d' ' -f2)
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          if [ ! -f "$ISCC" ]; then choco install innosetup -y --no-progress > log-choco.txt 2>&1; fi
+          "$ISCC" "//DAppVer=$VER" installer/windows.iss 2>&1 | tee log-installer.txt
+          ls -la out-win
+
+      - name: Prova l'installer (installazione vera + test)
+        id: insttest
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          exec > >(tee log-prova-installer.txt) 2>&1
+          "out-win/Paffetti Dub Chords Setup.exe" //VERYSILENT //SUPPRESSMSGBOXES //NORESTART //LOG=install.log
+          echo "codice uscita installer: $?"
+          D="/c/Program Files/Common Files/VST3/Paffetti Dub Chords.vst3"
+          find "$D" -type f -exec ls -la {} \;
+          ./pv/pluginval.exe --strictness-level 5 --validate-in-process --timeout-ms 120000 "$D" 2>&1 | tee log-pluginval-installato.txt
+
+      - name: Prepara lo zip
+        id: zip
+        run: |
+          set -e
+          mkdir -p "pkg/Paffetti Dub Chords Windows"
+          cp "out-win/Paffetti Dub Chords Setup.exe" "pkg/Paffetti Dub Chords Windows/"
+          cp installer/LEGGIMI-windows.txt "pkg/Paffetti Dub Chords Windows/LEGGIMI.txt"
+          cd pkg && 7z a -tzip "../Paffetti_Dub_Chords_Windows.zip" "Paffetti Dub Chords Windows" > /dev/null
+          ls -la ../Paffetti_Dub_Chords_Windows.zip
+
+      - name: Pubblica sul ramo builds-win
+        if: always()
+        run: |
+          mkdir -p out
+          cp log-*.txt out/ 2>/dev/null
+          cp install.log out/log-install-inno.txt 2>/dev/null
+          if [ -f Paffetti_Dub_Chords_Windows.zip ]; then cp Paffetti_Dub_Chords_Windows.zip out/; else echo "zip non creato" > out/ERRORE.txt; fi
+          {
+            echo "commit ${{ github.sha }}"
+            echo "configura=${{ steps.cfg.outcome }} compila=${{ steps.build.outcome }} libreria=${{ steps.pack.outcome }}"
+            echo "pluginval=${{ steps.pluginval.outcome }} installer=${{ steps.inno.outcome }} prova_installer=${{ steps.insttest.outcome }} zip=${{ steps.zip.outcome }}"
+          } > out/esito.txt
+          cd out
+          git init -q -b builds-win
+          git config user.name "build-bot"; git config user.email "build-bot@users.noreply.github.com"
+          git add -A && git commit -q -m "Build Windows ${{ github.sha }}"
+          for t in 1 2 3; do
+            git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:builds-win && break
+            sleep 10
+          done
