@@ -24,7 +24,11 @@ jobs:
 
       - name: Configura
         id: cfg
-        run: cmake -B build -G "Visual Studio 17 2022" -A x64 2>&1 | tee log-configura.txt
+        run: |
+          set -o pipefail
+          cmake --version | tee log-configura.txt
+          # nessun generatore fisso: CMake usa la versione di Visual Studio installata sul PC di GitHub
+          cmake -B build -A x64 2>&1 | tee -a log-configura.txt
 
       - name: Compila
         id: build
@@ -89,9 +93,10 @@ jobs:
       - name: Pubblica sul ramo builds-win
         if: always()
         run: |
+          set +e
           mkdir -p out
-          cp log-*.txt out/ 2>/dev/null
-          cp install.log out/log-install-inno.txt 2>/dev/null
+          cp log-*.txt out/ 2>/dev/null || true
+          cp install.log out/log-install-inno.txt 2>/dev/null || true
           if [ -f Paffetti_Dub_Chords_Windows.zip ]; then cp Paffetti_Dub_Chords_Windows.zip out/; else echo "zip non creato" > out/ERRORE.txt; fi
           {
             echo "commit ${{ github.sha }}"
