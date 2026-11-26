@@ -1,0 +1,3 @@
+commit 1c5508015a030b7e5cd3a23846c1e8928e101ebe
+configura=success compila=success libreria=success
+pluginval=success installer=success prova_installer=success zip=success
