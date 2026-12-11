@@ -10,6 +10,47 @@ struct FilterFrame
     float cutoff = 20000, reso = 0, envOct = 0, envDecay = 0.2f, lfoOct = 0, randOct = 0, drift = 0;
     const float* lfo = nullptr;   // valore LFO per campione (-1..1)
     bool bypass = true;
+    bool perVoice = true;         // false: il filtro sta più avanti nella catena (sul mix)
+};
+
+// filtro DUB sul mix, quando nell'ordine effetti non è il primo
+struct BusFilter
+{
+    dub::SVF f1[2], f2[2];
+    float env = 0, envCoef = 0.999f, randOff = 0, g = 1, k = 1.4f, lastFc = 20000;
+    int ctr = 0;
+    juce::Random rnd;
+    void reset() { for (int c = 0; c < 2; ++c) { f1[c].reset(); f2[c].reset(); } env = 0; }
+    void trigger (const FilterFrame& ff, float velocity, double sr)
+    {
+        env = 1.0f;
+        envCoef = std::exp (-4.6f / (juce::jmax (0.01f, ff.envDecay) * (float) sr));
+        randOff = (rnd.nextFloat() * 2.0f - 1.0f) * ff.randOct + (velocity - 0.75f) * 0.6f;
+    }
+    void process (float* L, float* R, int n, const FilterFrame& ff, double sr)
+    {
+        const float fsr = (float) sr;
+        for (int i = 0; i < n; ++i)
+        {
+            env *= envCoef;
+            if ((ctr++ & 15) == 0)
+            {
+                float lfo = ff.lfo != nullptr ? ff.lfo[i] : 0.0f;
+                float fc = juce::jlimit (30.0f, fsr * 0.45f, ff.cutoff * std::pow (2.0f, ff.envOct * env + ff.lfoOct * lfo + randOff));
+                lastFc = fc;
+                g = dub::SVF::gFor (fc, fsr);
+                k = 2.0f - 1.92f * ff.reso;
+            }
+            for (int c = 0; c < 2; ++c)
+            {
+                float* x = c ? R : L;
+                float y = f1[c].process (x[i], g, k, ff.mode);
+                if (ff.mode == 0) y = f2[c].process (y, g, 1.414f, 0);
+                else if (ff.mode == 1) y *= 1.6f + 2.6f * ff.reso;
+                x[i] = y;
+            }
+        }
+    }
 };
 
 // inviluppo di volume senza scatti: attacco lineare, decay e release esponenziali dal livello attuale
@@ -56,6 +97,8 @@ public:
     juce::uint64 age = 0;
     void setEnv (const juce::ADSR::Parameters& p) { env.set (p.attack, p.decay, p.sustain, p.release, sr); }
     float lastCutoff = 0;
+    float getProgress() const { return (sample != nullptr && sample->buffer.getNumSamples() > 0) ? (float) (pos / sample->buffer.getNumSamples()) : 0.0f; }
+    float getLevel() const { return env.out * gain; }
 
 private:
     std::shared_ptr<SampleData> sample;
@@ -102,16 +145,29 @@ public:
     // ---- libreria / selezione (thread dei messaggi) ----
     Library& getLibrary() { return library; }
     bool selectSample (const juce::String& categoryId, const juce::String& name);
+    bool selectEntry (const LibraryEntry& e);
     juce::String getSelectedCategory() const { return selCategory; }
     juce::String getSelectedName() const { return selName; }
     std::shared_ptr<SampleData> getCurrentSample() const;
     void setUserFolder (const juce::File&);
 
+    // ---- ordine degli effetti ----
+    enum FxBlock { fxFilter = 0, fxPhaser, fxFlanger, fxDelay, fxSpring, fxTape, numFx };
+    static juce::String fxName (int b);
+    std::array<int, numFx> getFxOrder() const;
+    void setFxOrder (const std::array<int, numFx>&);
+    static std::array<int, numFx> defaultFxOrder() { return { 0, 1, 2, 3, 4, 5 }; }
+
     // ---- preset (thread dei messaggi) ----
-    struct Preset { juce::String name, category, sample; juce::NamedValueSet params; };
+    struct Preset { juce::String id, name, category, sample, samplePath, fxOrder; juce::NamedValueSet params; bool user = false; juce::File file; };
     const juce::Array<Preset>& getPresets() const { return presets; }
     void loadPreset (int index);
     int getPresetIndex() const { return presetIndex; }
+    bool saveUserPreset (const juce::String& name);       // salva suono + manopole + ordine effetti
+    bool deleteUserPreset (int index);
+    juce::File getUserDataFolder() const;
+    void setLanguage (int language);                      // lingua dell'interfaccia, salvata per tutti i progetti
+    enum SpringModel { springTank = 0, springLong, springMk1 };
     bool isPresetModified() const { return presetModified; }
 
     juce::AudioProcessorValueTreeState apvts;
@@ -122,6 +178,8 @@ public:
     std::atomic<int> lastNote { -1 };
     std::atomic<int> sampleVersion { 0 };
     std::atomic<float> displayCutoff { 20000.0f }, displayLfo { 0.0f };
+    std::atomic<float> playheads[4] = { -1.0f, -1.0f, -1.0f, -1.0f };   // posizione (0..1) delle voci più recenti, -1 = ferma
+    std::atomic<int> notesPlayed { 0 };
 
     static juce::StringArray delayDivisions() { return { "1/16", "1/8T", "1/8", "3/16", "1/4T", "1/4", "3/8", "1/2" }; }
     static juce::StringArray lfoDivisions()   { return { "1/4", "1/2", "1 bar", "2 bar", "4 bar", "8 bar", "16 bar" }; }
@@ -138,6 +196,14 @@ private:
     int presetIndex = -1;
     bool presetModified = false, loadingPreset = false;
     void loadPresetList();
+    void loadUserPresets();
+    std::unique_ptr<juce::PropertiesFile> settings;   // impostazioni globali (cartella dei tuoi sample, lingua)
+    void saveSetting (const juce::String& key, const juce::String& value);
+    std::array<std::atomic<int>, numFx> fxOrder;
+    BusFilter busFilter;
+    std::atomic<bool> busTrigger { false };
+    float busTriggerVel = 0.8f;
+    juce::String selPath;
     juce::String selCategory { "MD" }, selName;
     mutable juce::SpinLock sampleLock;
     std::shared_ptr<SampleData> current;
@@ -155,6 +221,8 @@ private:
     juce::Random lfoRnd;
     FilterFrame makeFrame();
     dub::Phaser phaser; dub::Flanger flanger; dub::TapeDelay tape; dub::Spring spring; dub::Hiss hiss[2];
+    dub::SpringTank tank, tankLong;       // molla nuova: tre molle corte (TANK) o lunghe (LONG)
+    bool springWasOn = false; int lastSpringModel = -1;
     juce::dsp::IIR::Filter<float> lowShelf[2], highShelf[2];
     juce::SmoothedValue<float> volume;
     float lastLow = 999, lastHigh = 999;

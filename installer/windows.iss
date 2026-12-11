@@ -1,6 +1,6 @@
 ; Installer Windows di Paffetti Dub Chords (Inno Setup 6)
 #ifndef AppVer
-  #define AppVer "0.3.1"
+  #define AppVer "0.4.0"
 #endif
 
 [Setup]
@@ -24,8 +24,12 @@ UninstallDisplayName=Paffetti Dub Chords (VST3)
 InfoAfterFile=windows-dopo.txt
 
 [Languages]
-Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 
 [Files]
 Source: "..\build\PaffettiDubChords_artefacts\Release\VST3\Paffetti Dub Chords.vst3\*"; DestDir: "{commoncf64}\VST3\Paffetti Dub Chords.vst3"; Flags: recursesubdirs createallsubdirs ignoreversion

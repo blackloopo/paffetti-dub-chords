@@ -80,10 +80,10 @@ void Library::scanFactory()
     if (categories.isEmpty())
     {
         const char* ids[]   = { "BC", "MZ", "RS", "CR", "SW", "GR" };
-        const char* names[] = { "Basic Channel", "Maurizio", "Rhythm & Sound", "Chain Reaction", "Swayzak", "Grit 12 bit" };
+        const char* names[] = { "Basik Channel", "Mauritzio", "Riddim & Sound", "Chain Reaktion", "Swayzek", "Grit 12 bit" };
         for (int i = 0; i < 6; ++i) categories.add ({ ids[i], names[i] });
     }
-    categories.add ({ "MY", "I miei sample" });
+    categories.add ({ "MY", "My samples" });      // a schermo viene tradotto
 
     if (auto* arr = json.getProperty ("samples", {}).getArray())
         for (auto& s : *arr)
@@ -175,6 +175,16 @@ const LibraryEntry* Library::find (const juce::String& categoryId, const juce::S
     auto& list = categoryId == "MY" ? user : factory;
     for (auto& e : list) if (e.name == name && (categoryId == "MY" || e.category == categoryId)) return &e;
     return nullptr;
+}
+
+LibraryEntry Library::entryForFile (const juce::File& f)
+{
+    LibraryEntry e;
+    e.file = f;
+    e.name = f.getFileNameWithoutExtension();
+    e.category = "MY";
+    e.rootMidi = parseRootFromName (e.name, 60);
+    return e;
 }
 
 std::shared_ptr<SampleData> Library::load (const LibraryEntry& e)

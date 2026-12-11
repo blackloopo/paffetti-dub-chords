@@ -86,7 +86,7 @@ jobs:
           set -e
           mkdir -p "pkg/Paffetti Dub Chords Windows"
           cp "out-win/Paffetti Dub Chords Setup.exe" "pkg/Paffetti Dub Chords Windows/"
-          cp installer/LEGGIMI-windows.txt "pkg/Paffetti Dub Chords Windows/LEGGIMI.txt"
+          cp installer/README-windows.txt "pkg/Paffetti Dub Chords Windows/README.txt"
           cd pkg && 7z a -tzip "../Paffetti_Dub_Chords_Windows.zip" "Paffetti Dub Chords Windows" > /dev/null
           ls -la ../Paffetti_Dub_Chords_Windows.zip
 
@@ -103,6 +103,12 @@ jobs:
             echo "configura=${{ steps.cfg.outcome }} compila=${{ steps.build.outcome }} libreria=${{ steps.pack.outcome }}"
             echo "pluginval=${{ steps.pluginval.outcome }} installer=${{ steps.inno.outcome }} prova_installer=${{ steps.insttest.outcome }} zip=${{ steps.zip.outcome }}"
           } > out/esito.txt
+          # GitHub rifiuta i file oltre 100 MB: quelli grossi vengono divisi in pezzi da 90 MB
+          for f in out/*.zip out/*.pdcpak; do
+            [ -f "$f" ] || continue
+            if [ "$(wc -c < "$f")" -gt 95000000 ]; then split -b 90000000 "$f" "$f.part-" && rm "$f"; fi
+          done
+          ls -la out
           cd out
           git init -q -b builds-win
           git config user.name "build-bot"; git config user.email "build-bot@users.noreply.github.com"

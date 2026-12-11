@@ -1,6 +1,7 @@
 {
  "presets": [
   {
+   "id": "MD-01",
    "name": "Mango Fog",
    "cat": "MD",
    "sample": "MD-001 F#m7",
@@ -28,11 +29,12 @@
     "lfoDiv": 5,
     "lfoShape": 0,
     "lfoDepth": 0.423,
-    "volume": -3.9
+    "volume": -4.3
    }
   },
   {
-   "name": "Wackies Haze",
+   "id": "MD-02",
+   "name": "Wakkies Haze",
    "cat": "MD",
    "sample": "MD-004 F#m11",
    "params": {
@@ -59,10 +61,11 @@
     "lfoDiv": 6,
     "lfoShape": 1,
     "lfoDepth": 0.441,
-    "volume": -3.2
+    "volume": -4.5
    }
   },
   {
+   "id": "MD-03",
    "name": "Distant Skank",
    "cat": "MD",
    "sample": "MD-007 F#m7o",
@@ -91,10 +94,11 @@
     "lfoShape": 0,
     "lfoDepth": 0.305,
     "dlyPing": 1,
-    "volume": -5.3
+    "volume": -5.9
    }
   },
   {
+   "id": "MD-04",
    "name": "Tropical Night",
    "cat": "MD",
    "sample": "MD-011 F#m",
@@ -122,10 +126,12 @@
     "lfoDiv": 7,
     "lfoShape": 0,
     "lfoDepth": 0.362,
-    "volume": 4.8
+    "spType": 1,
+    "volume": -2.0
    }
   },
   {
+   "id": "MD-05",
    "name": "Hiss Garden",
    "cat": "MD",
    "sample": "MD-014 F#m6",
@@ -153,10 +159,11 @@
     "lfoDiv": 4,
     "lfoShape": 1,
     "lfoDepth": 0.412,
-    "volume": -4.9
+    "volume": -6.3
    }
   },
   {
+   "id": "MD-06",
    "name": "Slow Drive",
    "cat": "MD",
    "sample": "MD-017 F#m11",
@@ -184,10 +191,11 @@
     "lfoDiv": 5,
     "lfoShape": 0,
     "lfoDepth": 0.3,
-    "volume": -4.5
+    "volume": -6.5
    }
   },
   {
+   "id": "MD-07",
    "name": "Warm Tape",
    "cat": "MD",
    "sample": "MD-021 F#m11",
@@ -215,10 +223,11 @@
     "lfoDiv": 6,
     "lfoShape": 1,
     "lfoDepth": 0.418,
-    "volume": -7.7
+    "volume": -8.2
    }
   },
   {
+   "id": "MD-08",
    "name": "Faded Keys",
    "cat": "MD",
    "sample": "MD-024 F#m7",
@@ -247,10 +256,11 @@
     "lfoShape": 0,
     "lfoDepth": 0.454,
     "dlyPing": 1,
-    "volume": 0.3
+    "volume": -2.5
    }
   },
   {
+   "id": "MD-09",
    "name": "Late Bus",
    "cat": "MD",
    "sample": "MD-027 C#sus2",
@@ -278,10 +288,12 @@
     "lfoDiv": 7,
     "lfoShape": 0,
     "lfoDepth": 0.309,
-    "volume": -1.0
+    "spType": 1,
+    "volume": -6.7
    }
   },
   {
+   "id": "MD-10",
    "name": "Sunset Dub",
    "cat": "MD",
    "sample": "MD-001 F#m7",
@@ -309,10 +321,11 @@
     "lfoDiv": 4,
     "lfoShape": 1,
     "lfoDepth": 0.369,
-    "volume": -3.0
+    "volume": -4.2
    }
   },
   {
+   "id": "BC-01",
    "name": "Quadrant Fog",
    "cat": "BC",
    "sample": "BC-001 Cm7",
@@ -341,10 +354,11 @@
     "lfoShape": 0,
     "lfoDepth": 0.538,
     "low": 1.0,
-    "volume": 6.0
+    "volume": -3.1
    }
   },
   {
+   "id": "BC-02",
    "name": "Octagon Pulse",
    "cat": "BC",
    "sample": "BC-005 Dm11",
@@ -373,11 +387,12 @@
     "lfoShape": 1,
     "lfoDepth": 0.496,
     "low": 1.0,
-    "volume": -4.9
+    "volume": -3.6
    }
   },
   {
-   "name": "Phylyps Air",
+   "id": "BC-03",
+   "name": "Phylops Air",
    "cat": "BC",
    "sample": "BC-009 D7sus4",
    "params": {
@@ -405,10 +420,11 @@
     "lfoShape": 0,
     "lfoDepth": 0.538,
     "low": 1.0,
-    "volume": -4.7
+    "volume": -5.4
    }
   },
   {
+   "id": "BC-04",
    "name": "Radiance Loop",
    "cat": "BC",
    "sample": "BC-014 Bbsus2",
@@ -441,10 +457,11 @@
     "phDiv": 5,
     "phDepth": 0.6,
     "phFeed": 0.4,
-    "volume": 5.6
+    "volume": 0.1
    }
   },
   {
+   "id": "BC-05",
    "name": "Mutism",
    "cat": "BC",
    "sample": "BC-018 Asus2",
@@ -473,10 +490,11 @@
     "lfoShape": 1,
     "lfoDepth": 0.595,
     "low": 1.0,
-    "volume": -5.3
+    "volume": -5.8
    }
   },
   {
+   "id": "BC-06",
    "name": "Lyot Echo",
    "cat": "BC",
    "sample": "BC-022 Bbmadd9",
@@ -505,11 +523,12 @@
     "lfoShape": 0,
     "lfoDepth": 0.598,
     "low": 1.0,
-    "volume": 6.0
+    "volume": -3.3
    }
   },
   {
-   "name": "Hardwax Basement",
+   "id": "BC-07",
+   "name": "Hartwax Basement",
    "cat": "BC",
    "sample": "BC-027 Gsowhat",
    "params": {
@@ -537,10 +556,11 @@
     "lfoShape": 1,
     "lfoDepth": 0.694,
     "low": 1.0,
-    "volume": -3.1
+    "volume": -1.0
    }
   },
   {
+   "id": "BC-08",
    "name": "Grey Channel",
    "cat": "BC",
    "sample": "BC-031 Csowhat",
@@ -569,10 +589,11 @@
     "lfoShape": 0,
     "lfoDepth": 0.649,
     "low": 1.0,
-    "volume": -4.9
+    "volume": -5.5
    }
   },
   {
+   "id": "BC-09",
    "name": "Inner Space",
    "cat": "BC",
    "sample": "BC-035 Bbsus2",
@@ -605,10 +626,11 @@
     "phDiv": 5,
     "phDepth": 0.6,
     "phFeed": 0.4,
-    "volume": 2.8
+    "volume": -2.0
    }
   },
   {
+   "id": "BC-10",
    "name": "Resonance 93",
    "cat": "BC",
    "sample": "BC-040 Csowhat",
@@ -637,10 +659,11 @@
     "lfoShape": 1,
     "lfoDepth": 0.699,
     "low": 1.0,
-    "volume": -3.9
+    "volume": -4.2
    }
   },
   {
+   "id": "BW-01",
    "name": "Deep Woompf",
    "cat": "BW",
    "sample": "BW-001 Dm7",
@@ -668,10 +691,11 @@
     "lfoDiv": 7,
     "lfoDepth": 0.309,
     "low": 2.0,
-    "volume": -5.9
+    "volume": -6.3
    }
   },
   {
+   "id": "BW-02",
    "name": "Sub Chamber",
    "cat": "BW",
    "sample": "BW-004 Bbm7o",
@@ -699,10 +723,11 @@
     "lfoDiv": 6,
     "lfoDepth": 0.249,
     "low": 2.0,
-    "volume": 4.0
+    "volume": -2.0
    }
   },
   {
+   "id": "BW-03",
    "name": "Concrete Pad",
    "cat": "BW",
    "sample": "BW-007 Cm7no5",
@@ -730,10 +755,11 @@
     "lfoDiv": 8,
     "lfoDepth": 0.325,
     "low": 2.0,
-    "volume": -4.6
+    "volume": -5.1
    }
   },
   {
+   "id": "BW-04",
    "name": "Low Pressure",
    "cat": "BW",
    "sample": "BW-011 Gm",
@@ -761,10 +787,11 @@
     "lfoDiv": 5,
     "lfoDepth": 0.336,
     "low": 2.0,
-    "volume": -2.5
+    "volume": -3.9
    }
   },
   {
+   "id": "BW-05",
    "name": "Bunker",
    "cat": "BW",
    "sample": "BW-014 Cq4",
@@ -792,10 +819,11 @@
     "lfoDiv": 7,
     "lfoDepth": 0.233,
     "low": 2.0,
-    "volume": -4.6
+    "volume": -5.7
    }
   },
   {
+   "id": "BW-06",
    "name": "Thick Felt",
    "cat": "BW",
    "sample": "BW-017 Cm9",
@@ -823,10 +851,11 @@
     "lfoDiv": 7,
     "lfoDepth": 0.246,
     "low": 2.0,
-    "volume": -5.0
+    "volume": -5.2
    }
   },
   {
+   "id": "BW-07",
    "name": "Midnight Mass",
    "cat": "BW",
    "sample": "BW-021 Dm7",
@@ -854,10 +883,11 @@
     "lfoDiv": 6,
     "lfoDepth": 0.326,
     "low": 2.0,
-    "volume": -6.1
+    "volume": -8.4
    }
   },
   {
+   "id": "BW-08",
    "name": "Heavy Air",
    "cat": "BW",
    "sample": "BW-024 Bbm7",
@@ -885,10 +915,11 @@
     "lfoDiv": 8,
     "lfoDepth": 0.214,
     "low": 2.0,
-    "volume": -2.6
+    "volume": -3.2
    }
   },
   {
+   "id": "BW-09",
    "name": "Dark Bloom",
    "cat": "BW",
    "sample": "BW-027 Cm9",
@@ -916,10 +947,11 @@
     "lfoDiv": 5,
     "lfoDepth": 0.231,
     "low": 2.0,
-    "volume": -5.1
+    "volume": -6.2
    }
   },
   {
+   "id": "BW-10",
    "name": "Tunnel",
    "cat": "BW",
    "sample": "BW-001 Dm7",
@@ -947,10 +979,11 @@
     "lfoDiv": 7,
     "lfoDepth": 0.299,
     "low": 2.0,
-    "volume": -5.5
+    "volume": -6.2
    }
   },
   {
+   "id": "PH-01",
    "name": "Metal Flange",
    "cat": "PH",
    "sample": "PH-001 Am7",
@@ -982,10 +1015,11 @@
     "flDiv": 4,
     "flDepth": 0.636,
     "flFeed": 0.44,
-    "volume": 2.6
+    "volume": -2.6
    }
   },
   {
+   "id": "PH-02",
    "name": "Comb Rain",
    "cat": "PH",
    "sample": "PH-003 Bbatone",
@@ -1017,11 +1051,12 @@
     "flDiv": 5,
     "flDepth": 0.543,
     "flFeed": -0.533,
-    "volume": -1.8
+    "volume": -1.0
    }
   },
   {
-   "name": "Phylyps Shine",
+   "id": "PH-03",
+   "name": "Phylops Shine",
    "cat": "PH",
    "sample": "PH-005 Am9o",
    "params": {
@@ -1052,10 +1087,11 @@
     "flDiv": 3,
     "flDepth": 0.679,
     "flFeed": 0.487,
-    "volume": -1.2
+    "volume": -5.4
    }
   },
   {
+   "id": "PH-04",
    "name": "Steel Wash",
    "cat": "PH",
    "sample": "PH-008 Atritq",
@@ -1087,10 +1123,11 @@
     "flDiv": 6,
     "flDepth": 0.534,
     "flFeed": -0.362,
-    "volume": -5.1
+    "volume": -5.5
    }
   },
   {
+   "id": "PH-05",
    "name": "Jet Stream",
    "cat": "PH",
    "sample": "PH-010 Cq4",
@@ -1125,10 +1162,11 @@
     "phMix": 0.413,
     "phStages": 2,
     "phDiv": 4,
-    "volume": -1.0
+    "volume": -4.7
    }
   },
   {
+   "id": "PH-06",
    "name": "Glass Tube",
    "cat": "PH",
    "sample": "PH-012 Cm7",
@@ -1160,10 +1198,11 @@
     "flDiv": 4,
     "flDepth": 0.741,
     "flFeed": 0.572,
-    "volume": 3.7
+    "volume": -3.2
    }
   },
   {
+   "id": "PH-07",
    "name": "Ring Chamber",
    "cat": "PH",
    "sample": "PH-015 Cm7",
@@ -1195,10 +1234,11 @@
     "flDiv": 5,
     "flDepth": 0.736,
     "flFeed": -0.485,
-    "volume": -2.9
+    "volume": -3.9
    }
   },
   {
+   "id": "PH-08",
    "name": "Silver Spin",
    "cat": "PH",
    "sample": "PH-017 Gtritq",
@@ -1230,10 +1270,11 @@
     "flDiv": 3,
     "flDepth": 0.528,
     "flFeed": 0.332,
-    "volume": 1.3
+    "volume": -4.8
    }
   },
   {
+   "id": "PH-09",
    "name": "Tin Echo",
    "cat": "PH",
    "sample": "PH-019 Dm7",
@@ -1269,6 +1310,7 @@
    }
   },
   {
+   "id": "PH-10",
    "name": "Chrome Dub",
    "cat": "PH",
    "sample": "PH-022 Bbtritq",
@@ -1303,10 +1345,11 @@
     "phMix": 0.403,
     "phStages": 2,
     "phDiv": 4,
-    "volume": -0.9
+    "volume": -5.4
    }
   },
   {
+   "id": "MZ-01",
    "name": "M-Series Pump",
    "cat": "MZ",
    "sample": "MZ-001 Bbm7",
@@ -1333,10 +1376,11 @@
     "fltDecay": 160.0,
     "lfoDiv": 5,
     "lfoDepth": 0.22,
-    "volume": -2.8
+    "volume": -3.3
    }
   },
   {
+   "id": "MZ-02",
    "name": "Domina Stab",
    "cat": "MZ",
    "sample": "MZ-004 A7sus4",
@@ -1363,10 +1407,11 @@
     "fltDecay": 153.0,
     "lfoDiv": 4,
     "lfoDepth": 0.248,
-    "volume": -3.3
+    "volume": -4.3
    }
   },
   {
+   "id": "MZ-03",
    "name": "Ploy Chord",
    "cat": "MZ",
    "sample": "MZ-007 Gm11",
@@ -1393,10 +1438,11 @@
     "fltDecay": 195.0,
     "lfoDiv": 6,
     "lfoDepth": 0.253,
-    "volume": 6.0
+    "volume": 0.1
    }
   },
   {
+   "id": "MZ-04",
    "name": "Club Pressure",
    "cat": "MZ",
    "sample": "MZ-011 Bbm6",
@@ -1423,10 +1469,11 @@
     "fltDecay": 140.0,
     "lfoDiv": 5,
     "lfoDepth": 0.269,
-    "volume": -2.2
+    "volume": -2.8
    }
   },
   {
+   "id": "MZ-05",
    "name": "Clean Punch",
    "cat": "MZ",
    "sample": "MZ-014 Bbm",
@@ -1453,10 +1500,11 @@
     "fltDecay": 163.0,
     "lfoDiv": 3,
     "lfoDepth": 0.296,
-    "volume": -2.6
+    "volume": -3.0
    }
   },
   {
+   "id": "MZ-06",
    "name": "Tight Groove",
    "cat": "MZ",
    "sample": "MZ-017 Gm7o",
@@ -1483,10 +1531,11 @@
     "fltDecay": 199.0,
     "lfoDiv": 5,
     "lfoDepth": 0.256,
-    "volume": -2.5
+    "volume": -3.2
    }
   },
   {
+   "id": "MZ-07",
    "name": "Peak Stab",
    "cat": "MZ",
    "sample": "MZ-021 Gm7o",
@@ -1513,10 +1562,11 @@
     "fltDecay": 122.0,
     "lfoDiv": 4,
     "lfoDepth": 0.208,
-    "volume": -4.1
+    "volume": -5.2
    }
   },
   {
+   "id": "MZ-08",
    "name": "Berlin Drive",
    "cat": "MZ",
    "sample": "MZ-024 Dm11b",
@@ -1543,10 +1593,11 @@
     "fltDecay": 132.0,
     "lfoDiv": 6,
     "lfoDepth": 0.255,
-    "volume": -0.8
+    "volume": -4.7
    }
   },
   {
+   "id": "MZ-09",
    "name": "Direct Cut",
    "cat": "MZ",
    "sample": "MZ-027 Cm7",
@@ -1573,11 +1624,12 @@
     "fltDecay": 158.0,
     "lfoDiv": 5,
     "lfoDepth": 0.27,
-    "volume": -3.5
+    "volume": -4.1
    }
   },
   {
-   "name": "Maurizio Air",
+   "id": "MZ-10",
+   "name": "Mauritzio Air",
    "cat": "MZ",
    "sample": "MZ-001 Bbm7",
    "params": {
@@ -1603,10 +1655,11 @@
     "fltDecay": 169.0,
     "lfoDiv": 3,
     "lfoDepth": 0.218,
-    "volume": -3.3
+    "volume": -3.7
    }
   },
   {
+   "id": "RS-01",
    "name": "Burial Skank",
    "cat": "RS",
    "sample": "RS-001 Am",
@@ -1635,10 +1688,11 @@
     "lfoDepth": 0.187,
     "spDecay": 0.64,
     "decay": 581.0,
-    "volume": 1.5
+    "volume": -1.4
    }
   },
   {
+   "id": "RS-02",
    "name": "Spring Organ",
    "cat": "RS",
    "sample": "RS-004 Dsus4",
@@ -1667,10 +1721,12 @@
     "lfoDepth": 0.188,
     "spDecay": 0.604,
     "decay": 691.0,
-    "volume": 5.0
+    "spType": 1,
+    "volume": 2.2
    }
   },
   {
+   "id": "RS-03",
    "name": "Rhodes Dub",
    "cat": "RS",
    "sample": "RS-007 Dm6",
@@ -1699,10 +1755,11 @@
     "lfoDepth": 0.165,
     "spDecay": 0.627,
     "decay": 391.0,
-    "volume": 3.6
+    "volume": 1.6
    }
   },
   {
+   "id": "RS-04",
    "name": "Roots Off-Beat",
    "cat": "RS",
    "sample": "RS-011 Gm9",
@@ -1732,10 +1789,12 @@
     "spDecay": 0.69,
     "decay": 408.0,
     "dlyPing": 1,
+    "spType": 1,
     "volume": 6.0
    }
   },
   {
+   "id": "RS-05",
    "name": "Melodica Shade",
    "cat": "RS",
    "sample": "RS-014 Em6",
@@ -1768,6 +1827,7 @@
    }
   },
   {
+   "id": "RS-06",
    "name": "Kingston Echo",
    "cat": "RS",
    "sample": "RS-017 Fsus4",
@@ -1796,10 +1856,11 @@
     "lfoDepth": 0.171,
     "spDecay": 0.633,
     "decay": 417.0,
-    "volume": 4.6
+    "volume": 3.1
    }
   },
   {
+   "id": "RS-07",
    "name": "Paul Riddim",
    "cat": "RS",
    "sample": "RS-021 Dm7o",
@@ -1828,10 +1889,12 @@
     "lfoDepth": 0.288,
     "spDecay": 0.618,
     "decay": 393.0,
-    "volume": 2.3
+    "spType": 1,
+    "volume": 2.2
    }
   },
   {
+   "id": "RS-08",
    "name": "Trench Organ",
    "cat": "RS",
    "sample": "RS-024 Dmadd9",
@@ -1860,10 +1923,11 @@
     "lfoDepth": 0.298,
     "spDecay": 0.644,
     "decay": 589.0,
-    "volume": 2.4
+    "volume": 1.8
    }
   },
   {
+   "id": "RS-09",
    "name": "Yard Keys",
    "cat": "RS",
    "sample": "RS-027 Fm",
@@ -1893,11 +1957,13 @@
     "spDecay": 0.664,
     "decay": 677.0,
     "dlyPing": 1,
-    "volume": 4.4
+    "spType": 1,
+    "volume": 3.3
    }
   },
   {
-   "name": "Wackies Spring",
+   "id": "RS-10",
+   "name": "Wakkies Spring",
    "cat": "RS",
    "sample": "RS-031 Fsus4",
    "params": {
@@ -1925,10 +1991,11 @@
     "lfoDepth": 0.168,
     "spDecay": 0.629,
     "decay": 635.0,
-    "volume": -0.8
+    "volume": -3.4
    }
   },
   {
+   "id": "CR-01",
    "name": "Chain Grit",
    "cat": "CR",
    "sample": "CR-001 Bbm9o",
@@ -1956,11 +2023,12 @@
     "lfoDiv": 2,
     "lfoShape": 3,
     "lfoDepth": 0.289,
-    "volume": -3.3
+    "volume": -4.8
    }
   },
   {
-   "name": "Echospace Fog",
+   "id": "CR-02",
+   "name": "Echospase Fog",
    "cat": "CR",
    "sample": "CR-004 Aq5",
    "params": {
@@ -1987,10 +2055,11 @@
     "lfoDiv": 4,
     "lfoShape": 2,
     "lfoDepth": 0.264,
-    "volume": -1.9
+    "volume": -4.3
    }
   },
   {
+   "id": "CR-03",
    "name": "Resampled Dust",
    "cat": "CR",
    "sample": "CR-007 Aatone",
@@ -2018,10 +2087,11 @@
     "lfoDiv": 3,
     "lfoShape": 3,
     "lfoDepth": 0.291,
-    "volume": -1.3
+    "volume": -1.7
    }
   },
   {
+   "id": "CR-04",
    "name": "12 Bit Rain",
    "cat": "CR",
    "sample": "CR-011 Fdrk",
@@ -2049,10 +2119,11 @@
     "lfoDiv": 8,
     "lfoShape": 0,
     "lfoDepth": 0.383,
-    "volume": -1.8
+    "volume": -2.2
    }
   },
   {
+   "id": "CR-05",
    "name": "Porter Haze",
    "cat": "CR",
    "sample": "CR-014 Gm9o",
@@ -2080,10 +2151,11 @@
     "lfoDiv": 7,
     "lfoShape": 1,
     "lfoDepth": 0.354,
-    "volume": -3.6
+    "volume": -3.8
    }
   },
   {
+   "id": "CR-06",
    "name": "Tape Decay",
    "cat": "CR",
    "sample": "CR-017 Fclus",
@@ -2111,10 +2183,11 @@
     "lfoDiv": 2,
     "lfoShape": 3,
     "lfoDepth": 0.315,
-    "volume": -3.4
+    "volume": -4.6
    }
   },
   {
+   "id": "CR-07",
    "name": "Static Bloom",
    "cat": "CR",
    "sample": "CR-021 Bbmmaj7",
@@ -2142,10 +2215,11 @@
     "lfoDiv": 4,
     "lfoShape": 2,
     "lfoDepth": 0.377,
-    "volume": -5.7
+    "volume": -6.5
    }
   },
   {
+   "id": "CR-08",
    "name": "Monochrome",
    "cat": "CR",
    "sample": "CR-024 Bbm11",
@@ -2173,10 +2247,11 @@
     "lfoDiv": 3,
     "lfoShape": 3,
     "lfoDepth": 0.289,
-    "volume": -3.9
+    "volume": -4.2
    }
   },
   {
+   "id": "CR-09",
    "name": "Detroit Ghost",
    "cat": "CR",
    "sample": "CR-027 Gm9lo",
@@ -2204,10 +2279,11 @@
     "lfoDiv": 8,
     "lfoShape": 0,
     "lfoDepth": 0.29,
-    "volume": -3.7
+    "volume": -5.1
    }
   },
   {
+   "id": "CR-10",
    "name": "Cold Room",
    "cat": "CR",
    "sample": "CR-031 Gdrk",
@@ -2235,11 +2311,12 @@
     "lfoDiv": 7,
     "lfoShape": 1,
     "lfoDepth": 0.32,
-    "volume": -2.9
+    "volume": -2.1
    }
   },
   {
-   "name": "Swayzak Glow",
+   "id": "SW-01",
+   "name": "Swayzek Glow",
    "cat": "SW",
    "sample": "SW-001 Dmaj7",
    "params": {
@@ -2270,10 +2347,11 @@
     "flDepth": 0.4,
     "flFeed": 0.2,
     "high": 1.5,
-    "volume": -3.2
+    "volume": -3.6
    }
   },
   {
+   "id": "SW-02",
    "name": "Snowboarding",
    "cat": "SW",
    "sample": "SW-004 A69",
@@ -2305,10 +2383,11 @@
     "flDepth": 0.4,
     "flFeed": 0.2,
     "high": 1.5,
-    "volume": -1.3
+    "volume": -2.5
    }
   },
   {
+   "id": "SW-03",
    "name": "Lush Minimal",
    "cat": "SW",
    "sample": "SW-007 Cadd11",
@@ -2340,10 +2419,11 @@
     "flDepth": 0.4,
     "flFeed": 0.2,
     "high": 1.5,
-    "volume": -3.6
+    "volume": -4.5
    }
   },
   {
+   "id": "SW-04",
    "name": "Warm Ensemble",
    "cat": "SW",
    "sample": "SW-011 Aadd11",
@@ -2375,10 +2455,11 @@
     "flDepth": 0.4,
     "flFeed": 0.2,
     "high": 1.5,
-    "volume": -1.9
+    "volume": -3.1
    }
   },
   {
+   "id": "SW-05",
    "name": "Open Sky",
    "cat": "SW",
    "sample": "SW-014 Dmaj9",
@@ -2410,10 +2491,11 @@
     "flDepth": 0.4,
     "flFeed": 0.2,
     "high": 1.5,
-    "volume": -0.3
+    "volume": -1.4
    }
   },
   {
+   "id": "SW-06",
    "name": "Soft Focus",
    "cat": "SW",
    "sample": "SW-017 D9sus4",
@@ -2445,10 +2527,11 @@
     "flDepth": 0.4,
     "flFeed": 0.2,
     "high": 1.5,
-    "volume": -2.5
+    "volume": -3.1
    }
   },
   {
+   "id": "SW-07",
    "name": "Silk Chord",
    "cat": "SW",
    "sample": "SW-021 Cmaj9",
@@ -2480,10 +2563,11 @@
     "flDepth": 0.4,
     "flFeed": 0.2,
     "high": 1.5,
-    "volume": -1.3
+    "volume": -1.9
    }
   },
   {
+   "id": "SW-08",
    "name": "Morning Dub",
    "cat": "SW",
    "sample": "SW-024 Cm9",
@@ -2515,10 +2599,11 @@
     "flDepth": 0.4,
     "flFeed": 0.2,
     "high": 1.5,
-    "volume": -1.7
+    "volume": -1.5
    }
   },
   {
+   "id": "SW-09",
    "name": "Velvet",
    "cat": "SW",
    "sample": "SW-027 Bb69",
@@ -2550,10 +2635,11 @@
     "flDepth": 0.4,
     "flFeed": 0.2,
     "high": 1.5,
-    "volume": 0.3
+    "volume": -1.0
    }
   },
   {
+   "id": "SW-10",
    "name": "Bright Tape",
    "cat": "SW",
    "sample": "SW-001 Dmaj7",
@@ -2585,10 +2671,11 @@
     "flDepth": 0.4,
     "flFeed": 0.2,
     "high": 1.5,
-    "volume": -0.7
+    "volume": -1.9
    }
   },
   {
+   "id": "MV-01",
    "name": "Moving Tide",
    "cat": "MV",
    "sample": "MV-001 Bbm7",
@@ -2615,10 +2702,12 @@
     "lfoDepth": 0.097,
     "lfoDiv": 7,
     "decay": 4000,
-    "volume": -2.2
+    "spType": 1,
+    "volume": -2.9
    }
   },
   {
+   "id": "MV-02",
    "name": "Slow Sweep",
    "cat": "MV",
    "sample": "MV-004 Aq4",
@@ -2645,10 +2734,11 @@
     "lfoDepth": 0.129,
     "lfoDiv": 8,
     "decay": 4000,
-    "volume": -5.9
+    "volume": -6.8
    }
   },
   {
+   "id": "MV-03",
    "name": "Breathing",
    "cat": "MV",
    "sample": "MV-007 Bb5th",
@@ -2675,10 +2765,12 @@
     "lfoDepth": 0.072,
     "lfoDiv": 6,
     "decay": 4000,
-    "volume": -4.7
+    "spType": 1,
+    "volume": -5.1
    }
   },
   {
+   "id": "MV-04",
    "name": "Random Steps",
    "cat": "MV",
    "sample": "MV-011 Cdrk",
@@ -2710,6 +2802,7 @@
    }
   },
   {
+   "id": "MV-05",
    "name": "Wah Drift",
    "cat": "MV",
    "sample": "MV-014 Dm7o",
@@ -2736,10 +2829,11 @@
     "lfoDepth": 0.086,
     "lfoDiv": 8,
     "decay": 4000,
-    "volume": -4.5
+    "volume": -5.1
    }
   },
   {
+   "id": "MV-06",
    "name": "Pendulum",
    "cat": "MV",
    "sample": "MV-017 F5th",
@@ -2766,10 +2860,12 @@
     "lfoDepth": 0.105,
     "lfoDiv": 7,
     "decay": 4000,
-    "volume": -6.7
+    "spType": 1,
+    "volume": -7.6
    }
   },
   {
+   "id": "MV-07",
    "name": "Long Bloom",
    "cat": "MV",
    "sample": "MV-021 Dm9lo",
@@ -2796,10 +2892,11 @@
     "lfoDepth": 0.081,
     "lfoDiv": 8,
     "decay": 4000,
-    "volume": -5.8
+    "volume": -6.6
    }
   },
   {
+   "id": "MV-08",
    "name": "Ocean Filter",
    "cat": "MV",
    "sample": "MV-024 Fm7",
@@ -2826,10 +2923,12 @@
     "lfoDepth": 0.105,
     "lfoDiv": 6,
     "decay": 4000,
-    "volume": -1.7
+    "spType": 1,
+    "volume": -2.6
    }
   },
   {
+   "id": "MV-09",
    "name": "Tide Pool",
    "cat": "MV",
    "sample": "MV-027 Cm7lo",
@@ -2857,10 +2956,11 @@
     "lfoDiv": 2,
     "decay": 4000,
     "lfoShape": 3,
-    "volume": -7.5
+    "volume": -8.9
    }
   },
   {
+   "id": "MV-10",
    "name": "Flux",
    "cat": "MV",
    "sample": "MV-031 Fdrk",
@@ -2887,8 +2987,334 @@
     "lfoDepth": 0.058,
     "lfoDiv": 8,
     "decay": 4000,
-    "volume": -5.4
+    "volume": -6.5
    }
+  },
+  {
+   "id": "DM-01",
+   "name": "Amber Dub",
+   "cat": "DM",
+   "sample": "DM-001 Cm Amber 1",
+   "params": {
+    "dlySync": 1,
+    "dlyDiv": 3,
+    "dlyFeed": 0.646,
+    "dlyWow": 0.28,
+    "dlyTone": 2266.0,
+    "dlyMix": 0.411,
+    "dlySweep": 0.307,
+    "dlySweepDiv": 1,
+    "lfoSync": 1,
+    "drift": 0.312,
+    "fltRand": 0.305,
+    "release": 602.0,
+    "sat": 0.208,
+    "hiss": 0.095,
+    "spMix": 0.156,
+    "fltMode": 0,
+    "cutoff": 2089.0,
+    "reso": 0.211,
+    "fltEnv": 0.192,
+    "fltDecay": 269.0,
+    "lfoDiv": 5,
+    "lfoShape": 0,
+    "lfoDepth": 0.322,
+    "volume": -2.2
+   }
+  },
+  {
+   "id": "DM-02",
+   "name": "Blue Water",
+   "cat": "DM",
+   "sample": "DM-007 Am Blue Water 2",
+   "params": {
+    "dlySync": 1,
+    "dlyDiv": 3,
+    "dlyFeed": 0.568,
+    "dlyWow": 0.304,
+    "dlyTone": 2508.0,
+    "dlyMix": 0.376,
+    "dlySweep": 0.357,
+    "dlySweepDiv": 1,
+    "lfoSync": 1,
+    "drift": 0.296,
+    "fltRand": 0.319,
+    "release": 657.0,
+    "sat": 0.238,
+    "hiss": 0.069,
+    "spMix": 0.247,
+    "fltMode": 1,
+    "cutoff": 1396.0,
+    "reso": 0.28,
+    "fltEnv": 0.28,
+    "fltDecay": 261.0,
+    "lfoDiv": 6,
+    "lfoShape": 1,
+    "lfoDepth": 0.382,
+    "volume": -5.1
+   },
+   "fxOrder": "1,2,3,4,0,5"
+  },
+  {
+   "id": "DM-03",
+   "name": "Schwarztee",
+   "cat": "DM",
+   "sample": "DM-023 F Schwarztee 1",
+   "params": {
+    "dlySync": 1,
+    "dlyDiv": 3,
+    "dlyFeed": 0.523,
+    "dlyWow": 0.255,
+    "dlyTone": 3123.0,
+    "dlyMix": 0.418,
+    "dlySweep": 0.346,
+    "dlySweepDiv": 1,
+    "lfoSync": 1,
+    "drift": 0.359,
+    "fltRand": 0.339,
+    "release": 695.0,
+    "sat": 0.169,
+    "hiss": 0.105,
+    "spMix": 0.229,
+    "fltMode": 0,
+    "cutoff": 4107.0,
+    "reso": 0.206,
+    "fltEnv": 0.228,
+    "fltDecay": 324.0,
+    "lfoDiv": 7,
+    "lfoShape": 0,
+    "lfoDepth": 0.234,
+    "spType": 1,
+    "volume": -3.5
+   }
+  },
+  {
+   "id": "DM-04",
+   "name": "Seoul Night",
+   "cat": "DM",
+   "sample": "DM-029 Ebm Seoul 2",
+   "params": {
+    "dlySync": 1,
+    "dlyDiv": 3,
+    "dlyFeed": 0.519,
+    "dlyWow": 0.204,
+    "dlyTone": 2649.0,
+    "dlyMix": 0.371,
+    "dlySweep": 0.525,
+    "dlySweepDiv": 1,
+    "lfoSync": 1,
+    "drift": 0.364,
+    "fltRand": 0.321,
+    "release": 403.0,
+    "sat": 0.212,
+    "hiss": 0.099,
+    "spMix": 0.165,
+    "fltMode": 1,
+    "cutoff": 300.0,
+    "reso": 0.3,
+    "fltEnv": 0.265,
+    "fltDecay": 491.0,
+    "lfoDiv": 5,
+    "lfoShape": 3,
+    "lfoDepth": 0.355,
+    "volume": 0.5
+   },
+   "fxOrder": "1,2,3,4,0,5"
+  },
+  {
+   "id": "DM-05",
+   "name": "Reconnect",
+   "cat": "DM",
+   "sample": "DM-017 Ebm Reconnect B",
+   "params": {
+    "dlySync": 1,
+    "dlyDiv": 3,
+    "dlyFeed": 0.643,
+    "dlyWow": 0.393,
+    "dlyTone": 2365.0,
+    "dlyMix": 0.331,
+    "dlySweep": 0.43,
+    "dlySweepDiv": 1,
+    "lfoSync": 1,
+    "drift": 0.359,
+    "fltRand": 0.3,
+    "release": 679.0,
+    "sat": 0.228,
+    "hiss": 0.095,
+    "spMix": 0.129,
+    "fltMode": 0,
+    "cutoff": 1941.0,
+    "reso": 0.259,
+    "fltEnv": 0.249,
+    "fltDecay": 335.0,
+    "lfoDiv": 6,
+    "lfoShape": 1,
+    "lfoDepth": 0.214,
+    "volume": 1.2
+   }
+  },
+  {
+   "id": "DM-06",
+   "name": "Sense Echo",
+   "cat": "DM",
+   "sample": "DM-025 Bbm Sense 1",
+   "params": {
+    "dlySync": 1,
+    "dlyDiv": 3,
+    "dlyFeed": 0.659,
+    "dlyWow": 0.256,
+    "dlyTone": 2362.0,
+    "dlyMix": 0.341,
+    "dlySweep": 0.419,
+    "dlySweepDiv": 1,
+    "lfoSync": 1,
+    "drift": 0.263,
+    "fltRand": 0.226,
+    "release": 516.0,
+    "sat": 0.291,
+    "hiss": 0.061,
+    "spMix": 0.131,
+    "fltMode": 0,
+    "cutoff": 1875.0,
+    "reso": 0.256,
+    "fltEnv": 0.245,
+    "fltDecay": 373.0,
+    "lfoDiv": 5,
+    "lfoShape": 0,
+    "lfoDepth": 0.301,
+    "volume": 1.0
+   }
+  },
+  {
+   "id": "DM-07",
+   "name": "Fraction Fog",
+   "cat": "DM",
+   "sample": "DM-011 Bbm Fraction",
+   "params": {
+    "dlySync": 1,
+    "dlyDiv": 3,
+    "dlyFeed": 0.533,
+    "dlyWow": 0.236,
+    "dlyTone": 2544.0,
+    "dlyMix": 0.376,
+    "dlySweep": 0.401,
+    "dlySweepDiv": 1,
+    "lfoSync": 1,
+    "drift": 0.279,
+    "fltRand": 0.267,
+    "release": 492.0,
+    "sat": 0.255,
+    "hiss": 0.13,
+    "spMix": 0.182,
+    "fltMode": 1,
+    "cutoff": 340.0,
+    "reso": 0.28,
+    "fltEnv": 0.214,
+    "fltDecay": 280.0,
+    "lfoDiv": 6,
+    "lfoShape": 1,
+    "lfoDepth": 0.265,
+    "volume": -2.3
+   },
+   "fxOrder": "1,2,3,4,0,5"
+  },
+  {
+   "id": "DM-08",
+   "name": "Relax Skank",
+   "cat": "DM",
+   "sample": "DM-021 Fm Relax Stab",
+   "params": {
+    "dlySync": 1,
+    "dlyDiv": 3,
+    "dlyFeed": 0.638,
+    "dlyWow": 0.394,
+    "dlyTone": 2267.0,
+    "dlyMix": 0.302,
+    "dlySweep": 0.31,
+    "dlySweepDiv": 1,
+    "lfoSync": 1,
+    "drift": 0.363,
+    "fltRand": 0.256,
+    "release": 493.0,
+    "sat": 0.228,
+    "hiss": 0.078,
+    "spMix": 0.221,
+    "fltMode": 0,
+    "cutoff": 2971.0,
+    "reso": 0.173,
+    "fltEnv": 0.185,
+    "fltDecay": 362.0,
+    "lfoDiv": 7,
+    "lfoShape": 0,
+    "lfoDepth": 0.25,
+    "spType": 1,
+    "volume": -0.0
+   }
+  },
+  {
+   "id": "DM-09",
+   "name": "Curious Tape",
+   "cat": "DM",
+   "sample": "DM-010 Cm7 Curious 2",
+   "params": {
+    "dlySync": 1,
+    "dlyDiv": 3,
+    "dlyFeed": 0.64,
+    "dlyWow": 0.365,
+    "dlyTone": 2088.0,
+    "dlyMix": 0.409,
+    "dlySweep": 0.496,
+    "dlySweepDiv": 1,
+    "lfoSync": 1,
+    "drift": 0.28,
+    "fltRand": 0.286,
+    "release": 595.0,
+    "sat": 0.175,
+    "hiss": 0.088,
+    "spMix": 0.243,
+    "fltMode": 1,
+    "cutoff": 961.0,
+    "reso": 0.208,
+    "fltEnv": 0.273,
+    "fltDecay": 333.0,
+    "lfoDiv": 5,
+    "lfoShape": 3,
+    "lfoDepth": 0.295,
+    "volume": -2.1
+   }
+  },
+  {
+   "id": "DM-10",
+   "name": "Infinity Wash",
+   "cat": "DM",
+   "sample": "DM-013 E Infinity",
+   "params": {
+    "dlySync": 1,
+    "dlyDiv": 3,
+    "dlyFeed": 0.66,
+    "dlyWow": 0.227,
+    "dlyTone": 2430.0,
+    "dlyMix": 0.365,
+    "dlySweep": 0.533,
+    "dlySweepDiv": 1,
+    "lfoSync": 1,
+    "drift": 0.356,
+    "fltRand": 0.295,
+    "release": 422.0,
+    "sat": 0.221,
+    "hiss": 0.056,
+    "spMix": 0.2,
+    "fltMode": 0,
+    "cutoff": 3692.0,
+    "reso": 0.293,
+    "fltEnv": 0.186,
+    "fltDecay": 476.0,
+    "lfoDiv": 6,
+    "lfoShape": 1,
+    "lfoDepth": 0.325,
+    "volume": -2.2
+   },
+   "fxOrder": "1,2,3,0,4,5"
   }
  ]
 }

@@ -1,5 +1,6 @@
 #include "PluginEditor.h"
 #include "BinaryData.h"
+#include "Lang.h"
 
 // ======================= font =======================
 static juce::Typeface::Ptr pixelFace()
@@ -12,13 +13,43 @@ static juce::Typeface::Ptr vtFace()
     static auto t = juce::Typeface::createSystemTypefaceFor (BinaryData::VT323Regular_ttf, BinaryData::VT323Regular_ttfSize);
     return t;
 }
+static juce::Typeface::Ptr jpFace()
+{
+    static auto t = juce::Typeface::createSystemTypefaceFor (BinaryData::DotGothic16Regular_ttf, BinaryData::DotGothic16Regular_ttfSize);
+    return t;
+}
 juce::Font RetroFonts::pixel (float h) { return juce::Font (juce::FontOptions (pixelFace()).withHeight (h)); }
 juce::Font RetroFonts::vt (float h)    { return juce::Font (juce::FontOptions (vtFace()).withHeight (h)); }
+juce::Font RetroFonts::jp (float h)    { return juce::Font (juce::FontOptions (jpFace()).withHeight (h)); }
 
+// i due font pixel coprono l'alfabeto latino con gli accenti; kana e kanji stanno nel font giapponese
+bool RetroFonts::hasWide (const juce::String& s)
+{
+    for (auto p = s.getCharPointer(); ! p.isEmpty();) if (p.getAndAdvance() >= 0x2E80) return true;
+    return false;
+}
+juce::Font RetroFonts::text (const juce::String& content, float h) { return hasWide (content) ? jp (h * 0.74f) : vt (h); }
+
+// testo a pixel: se nella lingua scelta è più lungo dello spazio, si rimpicciolisce invece di tagliarsi
 static void pixelText (juce::Graphics& g, const juce::String& t, juce::Rectangle<int> r, float size, juce::Colour c,
                        juce::Justification j = juce::Justification::centredLeft)
 {
-    g.setFont (RetroFonts::pixel (size)); g.setColour (c);
+    const bool wide = RetroFonts::hasWide (t);
+    float h = wide ? juce::jmax (13.0f, size * 2.0f) : size;       // il giapponese a pixel ha bisogno di più altezza per leggersi
+    auto f = wide ? RetroFonts::jp (h) : RetroFonts::pixel (h);
+    const float avail = (float) r.getWidth();
+    if (avail > 8.0f)
+    {
+        const float minH = wide ? 10.0f : 5.0f;
+        while (h > minH && juce::GlyphArrangement::getStringWidth (f, t) > avail)
+        {
+            h -= 1.0f;
+            f = wide ? RetroFonts::jp (h) : RetroFonts::pixel (h);
+        }
+        const float w = juce::GlyphArrangement::getStringWidth (f, t);
+        if (w > avail) f.setHorizontalScale (juce::jmax (0.6f, avail / w));
+    }
+    g.setFont (f); g.setColour (c);
     g.drawText (t, r, j, false);
 }
 
@@ -26,7 +57,33 @@ static void pixelText (juce::Graphics& g, const juce::String& t, juce::Rectangle
 RetroLNF::RetroLNF()
 {
     setColour (juce::ResizableWindow::backgroundColourId, pal::body);
+    // menu dei preset e finestra "salva" nello stesso stile del pannello
+    setColour (juce::PopupMenu::backgroundColourId, pal::bg);
+    setColour (juce::PopupMenu::textColourId, pal::yellow);
+    setColour (juce::PopupMenu::headerTextColourId, pal::orange);
+    setColour (juce::PopupMenu::highlightedBackgroundColourId, pal::orange);
+    setColour (juce::PopupMenu::highlightedTextColourId, pal::bg);
+    setColour (juce::AlertWindow::backgroundColourId, pal::panel);
+    setColour (juce::AlertWindow::textColourId, pal::cream);
+    setColour (juce::AlertWindow::outlineColourId, pal::orange);
+    setColour (juce::TextEditor::backgroundColourId, pal::screen);
+    setColour (juce::TextEditor::textColourId, pal::yellow);
+    setColour (juce::TextEditor::outlineColourId, pal::orange);
+    setColour (juce::TextEditor::focusedOutlineColourId, pal::yellow);
+    setColour (juce::TextEditor::highlightColourId, pal::orange.withAlpha (0.5f));
+    setColour (juce::CaretComponent::caretColourId, pal::yellow);
+    setColour (juce::TextButton::buttonColourId, pal::orange);
+    setColour (juce::TextButton::buttonOnColourId, pal::yellow);
+    setColour (juce::TextButton::textColourOffId, pal::bg);
+    setColour (juce::TextButton::textColourOnId, pal::bg);
 }
+
+// in giapponese menu e finestre usano il font pixel giapponese (che ha anche le lettere latine)
+static bool japanese() { return lang::get() == lang::JA; }
+juce::Font RetroLNF::getPopupMenuFont() { return japanese() ? RetroFonts::jp (17.0f) : RetroFonts::vt (22.0f); }
+juce::Font RetroLNF::getAlertWindowMessageFont() { return japanese() ? RetroFonts::jp (16.0f) : RetroFonts::vt (22.0f); }
+juce::Font RetroLNF::getAlertWindowTitleFont() { return japanese() ? RetroFonts::jp (15.0f) : RetroFonts::pixel (11.0f); }
+juce::Font RetroLNF::getTextButtonFont (juce::TextButton&, int) { return japanese() ? RetroFonts::jp (14.0f) : RetroFonts::pixel (9.0f); }
 
 void RetroLNF::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h, float pos, float start, float end, juce::Slider&)
 {
@@ -106,7 +163,7 @@ PixelChoice::PixelChoice (juce::AudioProcessorValueTreeState& s, const juce::Str
 int PixelChoice::preferredWidth() const
 {
     int w = 0;
-    for (auto& l : labels) w += l.length() * 7 + 14;
+    for (auto& l : labels) w += l.length() * 7 + 10;
     return w + (labels.size() - 1) * 4;
 }
 
@@ -115,7 +172,7 @@ void PixelChoice::paint (juce::Graphics& g)
     int x = 0;
     for (int i = 0; i < labels.size(); ++i)
     {
-        int w = labels[i].length() * 7 + 14;
+        int w = labels[i].length() * 7 + 10;
         juce::Rectangle<int> r (x, 0, w, getHeight());
         bool on = labels.size() == 1 ? current == 1 : values[i] == current;
         g.setColour (on ? pal::aqua : pal::panel);
@@ -132,7 +189,7 @@ void PixelChoice::mouseDown (const juce::MouseEvent& e)
     int x = 0;
     for (int i = 0; i < labels.size(); ++i)
     {
-        int w = labels[i].length() * 7 + 14;
+        int w = labels[i].length() * 7 + 10;
         if (e.x >= x && e.x < x + w)
         {
             att->setValueAsCompleteGesture (labels.size() == 1 ? (current == 1 ? 0.0f : 1.0f) : (float) values[i]);
@@ -152,7 +209,7 @@ void PixelButton::paintButton (juce::Graphics& g, bool over, bool down)
     g.fillRect (r);
     g.setColour (pal::edge);
     g.drawRect (r, 3);
-    pixelText (g, getButtonText(), r, 8.0f, pal::bg, juce::Justification::centred);
+    pixelText (g, getButtonText(), r.reduced (5, 0), 8.0f, pal::bg, juce::Justification::centred);
 }
 
 void Section::paint (juce::Graphics& g)
@@ -163,10 +220,160 @@ void Section::paint (juce::Graphics& g)
     g.setColour (pal::rim); g.drawRect (r.reduced (3), 3);
     g.setFont (RetroFonts::pixel (9.0f));
     int tw = juce::GlyphArrangement::getStringWidthInt (g.getCurrentFont(), title) + 16;
-    juce::Rectangle<int> tag (12, 12, tw, 20);
+    int extra = 16 + (chainPos > 0 ? 12 : 0);                 // spia (+ numero nella catena)
+    juce::Rectangle<int> tag (12, 12, tw + extra, 20);
+    if (led) { g.setColour (colour.withAlpha (0.30f)); g.fillRect (tag.expanded (3)); }
     g.setColour (colour); g.fillRect (tag);
-    pixelText (g, title, tag, 9.0f, pal::bg, juce::Justification::centred);
+    // spia dentro la targhetta: accesa quando l'effetto sta lavorando
+    juce::Rectangle<int> ledR (tag.getX() + 6, tag.getY() + 6, 8, 8);
+    g.setColour (led ? juce::Colours::white : colour.darker (0.55f)); g.fillRect (ledR);
+    g.setColour (pal::edge); g.drawRect (ledR, 1);
+    pixelText (g, title, { ledR.getRight() + 4, tag.getY(), tw, tag.getHeight() }, 9.0f, pal::bg, juce::Justification::centred);
+    // posizione nella catena effetti (pannello ROUTING)
+    if (chainPos > 0)
+        pixelText (g, juce::String (chainPos), { tag.getRight() - 13, tag.getY(), 10, tag.getHeight() }, 7.0f, colour.darker (0.75f), juce::Justification::centred);
+    // viti negli angoli
+    for (auto p : { juce::Point<float> (7.5f, 7.5f), juce::Point<float> ((float) getWidth() - 7.5f, 7.5f),
+                    juce::Point<float> (7.5f, (float) getHeight() - 7.5f), juce::Point<float> ((float) getWidth() - 7.5f, (float) getHeight() - 7.5f) })
+    {
+        g.setColour (pal::rim.brighter (0.25f)); g.fillEllipse (p.x - 2.5f, p.y - 2.5f, 5.0f, 5.0f);
+        g.setColour (pal::edge); g.drawLine (p.x - 1.8f, p.y + 1.8f, p.x + 1.8f, p.y - 1.8f, 1.0f);
+    }
 }
+
+// ======================= pannello ROUTING =======================
+static juce::Colour fxColour (int b)
+{
+    switch (b)
+    {
+        case PaffettiProcessor::fxFilter:  return pal::green;
+        case PaffettiProcessor::fxPhaser:  return pal::red;
+        case PaffettiProcessor::fxFlanger: return pal::aqua;
+        case PaffettiProcessor::fxDelay:   return pal::orange;
+        case PaffettiProcessor::fxSpring:  return pal::cream;
+        default:                           return pal::yellow;
+    }
+}
+
+void RoutingPanel::paint (juce::Graphics& g)
+{
+    auto r = getLocalBounds();
+    g.setColour (pal::bg); g.fillRect (r);
+    g.setColour (pal::orange); g.drawRect (r, 3);
+    g.setColour (pal::rim); g.drawRect (r.reduced (5), 2);
+    pixelText (g, TR ("FX ORDER"), { 16, 16, getWidth() - 32, 16 }, 12.0f, pal::yellow);
+    const auto hint = TR ("Top to bottom: drag or use the arrows");
+    g.setFont (RetroFonts::text (hint, 19.0f)); g.setColour (pal::tan);
+    g.drawText (hint, 16, 38, getWidth() - 32, 20, juce::Justification::centredLeft, true);
+
+    auto box = [&] (juce::Rectangle<int> b, const juce::String& t, juce::Colour c)
+    {
+        g.setColour (pal::panel); g.fillRect (b);
+        g.setColour (c); g.drawRect (b, 2);
+        pixelText (g, t, b.reduced (10, 0), 8.0f, c);
+    };
+    box ({ 14, 70, getWidth() - 28, 30 }, TR ("STAB  (SAMPLE + VOICES)"), pal::cream);
+
+    auto order = proc.getFxOrder();
+    for (int i = 0; i < PaffettiProcessor::numFx; ++i)
+    {
+        auto rr = rowRect (i);
+        // freccia tra un blocco e l'altro
+        g.setColour (pal::rim.brighter (0.4f));
+        juce::Path ar; float cx = 40.0f, y0 = (float) rr.getY() - 10.0f;
+        ar.addTriangle (cx - 6, y0, cx + 6, y0, cx, y0 + 7);
+        g.fillPath (ar);
+        g.fillRect (cx - 1.5f, y0 - 8.0f, 3.0f, 8.0f);
+
+        int b = order[(size_t) i];
+        auto col = fxColour (b);
+        bool drag = i == dragging;
+        g.setColour (drag ? col.withAlpha (0.25f) : pal::panel); g.fillRect (rr);
+        g.setColour (drag ? col : pal::rim); g.drawRect (rr, 2);
+        juce::Rectangle<int> tag (rr.getX() + 8, rr.getY() + 9, 150, 24);
+        g.setColour (col); g.fillRect (tag);
+        pixelText (g, juce::String (i + 1) + " " + PaffettiProcessor::fxName (b), tag.reduced (6, 0), 8.0f, pal::bg);
+        juce::String d;
+        switch (b)
+        {
+            case PaffettiProcessor::fxFilter:
+                d = i == 0 ? TR ("on every hit") : TR ("on mix and echoes"); break;
+            case PaffettiProcessor::fxPhaser:  d = TR ("swirling phase"); break;
+            case PaffettiProcessor::fxFlanger: d = TR ("metallic jet"); break;
+            case PaffettiProcessor::fxDelay:   d = TR ("tape echo"); break;
+            case PaffettiProcessor::fxSpring:  d = TR ("spring reverb"); break;
+            default:                           d = TR ("tape and hiss"); break;
+        }
+        const int dw = upRect (i).getX() - tag.getRight() - 12;
+        auto df = RetroFonts::text (d, 19.0f);
+        for (float fh = 18.0f; fh >= 14.0f && juce::GlyphArrangement::getStringWidth (df, d) > (float) dw; fh -= 1.0f) df = RetroFonts::text (d, fh);
+        g.setFont (df); g.setColour (pal::cream);
+        g.drawText (d, tag.getRight() + 8, rr.getY(), dw, rr.getHeight(), juce::Justification::centredLeft, true);
+        for (int k = 0; k < 2; ++k)
+        {
+            auto br = k == 0 ? upRect (i) : downRect (i);
+            bool enabled = k == 0 ? i > 0 : i < PaffettiProcessor::numFx - 1;
+            g.setColour (enabled ? pal::yellow : pal::rim); g.fillRect (br);
+            g.setColour (pal::edge); g.drawRect (br, 2);
+            juce::Path t; auto c2 = br.toFloat().getCentre();
+            if (k == 0) t.addTriangle (c2.x - 6, c2.y + 4, c2.x + 6, c2.y + 4, c2.x, c2.y - 5);
+            else        t.addTriangle (c2.x - 6, c2.y - 4, c2.x + 6, c2.y - 4, c2.x, c2.y + 5);
+            g.fillPath (t);
+        }
+    }
+    auto last = rowRect (PaffettiProcessor::numFx - 1);
+    {
+        g.setColour (pal::rim.brighter (0.4f));
+        juce::Path ar; float cx = 40.0f, y0 = (float) last.getBottom() + 2.0f;
+        ar.addTriangle (cx - 6, y0 + 4, cx + 6, y0 + 4, cx, y0 + 11);
+        g.fillPath (ar);
+    }
+    box ({ 14, last.getBottom() + 14, getWidth() - 28, 30 }, TR ("EQ + VOLUME  >  OUTPUT"), pal::cream);
+
+    for (int k = 0; k < 2; ++k)
+    {
+        auto br = k == 0 ? resetRect() : closeRect();
+        g.setColour (pal::edge); g.fillRect (br.translated (0, 3));
+        g.setColour (k == 0 ? pal::green : pal::orange); g.fillRect (br);
+        g.setColour (pal::edge); g.drawRect (br, 3);
+        pixelText (g, k == 0 ? TR ("RESET") : TR ("CLOSE"), br.reduced (6, 0), 8.0f, pal::bg, juce::Justification::centred);
+    }
+}
+
+void RoutingPanel::move (int from, int to)
+{
+    auto o = proc.getFxOrder();
+    if (from == to || ! juce::isPositiveAndBelow (to, (int) o.size())) return;
+    int v = o[(size_t) from];
+    if (from < to) for (int i = from; i < to; ++i) o[(size_t) i] = o[(size_t) (i + 1)];
+    else           for (int i = from; i > to; --i) o[(size_t) i] = o[(size_t) (i - 1)];
+    o[(size_t) to] = v;
+    proc.setFxOrder (o);
+    if (onChange) onChange();
+    repaint();
+}
+
+void RoutingPanel::mouseDown (const juce::MouseEvent& e)
+{
+    auto p = e.getPosition();
+    if (resetRect().contains (p)) { proc.setFxOrder (PaffettiProcessor::defaultFxOrder()); if (onChange) onChange(); repaint(); return; }
+    if (closeRect().contains (p)) { if (onClose) onClose(); return; }
+    for (int i = 0; i < PaffettiProcessor::numFx; ++i)
+    {
+        if (upRect (i).contains (p))   { move (i, i - 1); return; }
+        if (downRect (i).contains (p)) { move (i, i + 1); return; }
+        if (rowRect (i).contains (p))  { dragging = i; repaint(); return; }
+    }
+}
+
+void RoutingPanel::mouseDrag (const juce::MouseEvent& e)
+{
+    if (dragging < 0) return;
+    int target = juce::jlimit (0, PaffettiProcessor::numFx - 1, (e.y - 120 + 26) / 52);
+    if (target != dragging) { move (dragging, target); dragging = target; }
+}
+
+void RoutingPanel::mouseUp (const juce::MouseEvent&) { dragging = -1; repaint(); }
 
 void Meter::paint (juce::Graphics& g)
 {
@@ -188,7 +395,7 @@ CRTScreen::CRTScreen (PaffettiProcessor& p) : proc (p)
 {
     category = proc.getSelectedCategory();
     refresh();
-    startTimerHz (12);
+    startTimerHz (30);
 }
 
 void CRTScreen::refresh()
@@ -209,7 +416,7 @@ void CRTScreen::buildWave()
     wave.clear();
     if (auto s = proc.getCurrentSample())
     {
-        auto& b = s->buffer; int n = b.getNumSamples(); const int cols = 64;
+        auto& b = s->buffer; int n = b.getNumSamples(); const int cols = 96;
         for (int c = 0; c < cols; ++c)
         {
             int a = n * c / cols, e = n * (c + 1) / cols; float m = 0;
@@ -220,19 +427,119 @@ void CRTScreen::buildWave()
     seenVersion = proc.sampleVersion.load();
 }
 
+juce::Colour CRTScreen::textColour() const
+{
+    // colore dei "fosfori" (doppio clic sul titolo per cambiarlo)
+    return phosphor == 1 ? pal::green.brighter (0.2f) : (phosphor == 2 ? pal::aqua : pal::yellow);
+}
+
 void CRTScreen::timerCallback()
 {
-    ++blink;
-    if (seenVersion != proc.sampleVersion.load()) { category = proc.getSelectedCategory(); refresh(); }
-    else repaint (getLocalBounds().removeFromBottom (60));
+    ++frame;
+    if (frame % 3 == 0) ++blink;
+    int notes = proc.notesPlayed.load();
+    if (notes != lastNotes) { lastNotes = notes; idleTicks = 0; }
+    else ++idleTicks;
+    if (invaders > 0) --invaders;
+    if (seenVersion != proc.sampleVersion.load()) { category = proc.getSelectedCategory(); refresh(); return; }
+    bool attract = idleTicks > 30 * 45;                  // dopo 45 secondi fermo: modalità "insert coin"
+    bool playing = proc.playheads[0].load() >= 0.0f;
+    if (attract || invaders > 0 || idleTicks == 30 * 45 + 1) repaint();
+    else if (playing || frame % 3 == 0) repaint (getLocalBounds().removeFromBottom (96));
+}
+
+void CRTScreen::paintWave (juce::Graphics& g, juce::Rectangle<float> wr)
+{
+    // schermino: forma d'onda dello stab con i cursori delle voci che suonano
+    g.setColour (juce::Colour (0xff140904)); g.fillRect (wr);
+    g.setColour (pal::rim); g.drawRect (wr, 1.0f);
+    for (int k = 1; k < 4; ++k) { g.setColour (pal::rim.withAlpha (0.5f)); g.fillRect (wr.getX() + wr.getWidth() * k / 4.0f, wr.getY(), 1.0f, wr.getHeight()); }
+    g.setColour (pal::rim.withAlpha (0.6f)); g.fillRect (wr.getX(), wr.getCentreY(), wr.getWidth(), 1.0f);
+    float ph0 = proc.playheads[0].load();
+    if (! wave.isEmpty())
+    {
+        float bw = wr.getWidth() / (float) wave.size();
+        for (int i = 0; i < wave.size(); ++i)
+        {
+            float x = wr.getX() + i * bw, frac = (float) i / (float) wave.size();
+            float h = juce::jmax (2.0f, wave[i] * (wr.getHeight() - 6.0f));
+            bool played = ph0 >= 0.0f && frac <= ph0;
+            g.setColour (played ? textColour() : pal::aqua.withAlpha (0.55f));
+            g.fillRect (juce::Rectangle<float> (x, wr.getCentreY() - h * 0.5f, juce::jmax (1.0f, bw - 1.0f), h));
+        }
+    }
+    for (int k = 3; k >= 0; --k)
+    {
+        float p = proc.playheads[k].load();
+        if (p < 0.0f || p > 1.0f) continue;
+        float x = wr.getX() + p * wr.getWidth();
+        g.setColour ((k == 0 ? pal::orange : pal::red).withAlpha (k == 0 ? 1.0f : 0.55f));
+        g.fillRect (x - 1.0f, wr.getY() + 2.0f, 2.0f, wr.getHeight() - 4.0f);
+        juce::Path t; t.addTriangle (x - 4, wr.getY() + 1, x + 4, wr.getY() + 1, x, wr.getY() + 6);
+        g.fillPath (t);
+    }
+}
+
+void CRTScreen::paintAttract (juce::Graphics& g, juce::Rectangle<int> area)
+{
+    g.setColour (pal::screen); g.fillRect (area);
+    juce::Random r (1986);
+    for (int i = 0; i < 70; ++i)
+    {
+        float speed = 0.5f + r.nextFloat() * 2.5f;
+        float x = std::fmod (r.nextFloat() * area.getWidth() - frame * speed + 100000.0f * area.getWidth(), (float) area.getWidth());
+        float y = area.getY() + r.nextFloat() * area.getHeight();
+        g.setColour ((speed > 2.2f ? pal::yellow : pal::orange).withAlpha (0.35f + speed * 0.2f));
+        g.fillRect (area.getX() + x, y, speed > 2.0f ? 3.0f : 2.0f, speed > 2.0f ? 3.0f : 2.0f);
+    }
+    auto mid = area.withSizeKeepingCentre (area.getWidth(), 140);
+    if ((frame / 20) % 2 == 0) pixelText (g, "INSERT COIN", mid.removeFromTop (40), 20.0f, textColour(), juce::Justification::centred);
+    else mid.removeFromTop (40);
+    pixelText (g, "PRESS ANY KEY", mid.removeFromTop (30), 9.0f, pal::orange, juce::Justification::centred);
+    pixelText (g, "HI-SCORE  " + juce::String (proc.notesPlayed.load()).paddedLeft ('0', 6), mid.removeFromTop (30), 8.0f, pal::aqua, juce::Justification::centred);
+    const juce::String marquee = "   PAFFETTI DUB CHORDS  -  POWERED BY BLACK LOOPS  -  DUB TECHNO SINCE 1993  -  PLAY ME   ";
+    g.setFont (RetroFonts::pixel (8.0f));
+    int tw = juce::GlyphArrangement::getStringWidthInt (g.getCurrentFont(), marquee);
+    int x = area.getRight() - (frame * 2) % (tw + area.getWidth());
+    g.setColour (pal::cream);
+    g.drawSingleLineText (marquee, x, area.getBottom() - 16);
+}
+
+void CRTScreen::paintInvaders (juce::Graphics& g, juce::Rectangle<int> area)
+{
+    // DUB INVADERS: compare con il codice segreto
+    static const char* sprite[2][8] = {
+        { "..X.....X..", "...X...X...", "..XXXXXXX..", ".XX.XXX.XX.", "XXXXXXXXXXX", "X.XXXXXXX.X", "X.X.....X.X", "...XX.XX..." },
+        { "..X.....X..", "X..X...X..X", "X.XXXXXXX.X", "XXX.XXX.XXX", "XXXXXXXXXXX", ".XXXXXXXXX.", "..X.....X..", ".X.......X." } };
+    g.setColour (pal::screen); g.fillRect (area);
+    const int px = 3, sw = 11 * px, cols = 6, rowsN = 3;
+    int step = (frame / 8);
+    int span = area.getWidth() - cols * (sw + 14) - 20;
+    int ox = area.getX() + 10 + std::abs ((step * 6) % (2 * span) - span);
+    int oy = area.getY() + 40 + (frame / 90) * 8;
+    const juce::Colour cols3[3] = { pal::red, pal::orange, pal::yellow };
+    for (int rr = 0; rr < rowsN; ++rr)
+        for (int cc = 0; cc < cols; ++cc)
+        {
+            g.setColour (cols3[rr]);
+            int sx = ox + cc * (sw + 14), sy = oy + rr * (8 * px + 12);
+            for (int y = 0; y < 8; ++y)
+                for (int x = 0; x < 11; ++x)
+                    if (sprite[step % 2][y][x] == 'X') g.fillRect (sx + x * px, sy + y * px, px, px);
+        }
+    // il "cannone" in basso è uno stab
+    int cx = area.getCentreX() + (int) (std::sin (frame * 0.07f) * 120.0f);
+    g.setColour (pal::green); g.fillRect (cx - 12, area.getBottom() - 30, 24, 8); g.fillRect (cx - 3, area.getBottom() - 38, 6, 8);
+    if ((frame / 10) % 2 == 0) pixelText (g, "DUB INVADERS!", { area.getX(), area.getY() + 6, area.getWidth(), 20 }, 12.0f, textColour(), juce::Justification::centred);
+    pixelText (g, "BLACK LOOPS MODE", { area.getX(), area.getBottom() - 18, area.getWidth(), 14 }, 7.0f, pal::aqua, juce::Justification::centred);
 }
 
 juce::Rectangle<int> CRTScreen::tabRect (int i) const
 {
     auto& cats = proc.getLibrary().getCategories();
-    int x = 12;
-    for (int k = 0; k < i; ++k) x += (cats[k].id == "MY" ? 44 : 32) + 5;
-    return { x, 12, cats[i].id == "MY" ? 44 : 32, 22 };
+    int x = 10;
+    for (int k = 0; k < i; ++k) x += (cats[k].id == "MY" ? 42 : 30) + 4;
+    return { x, 12, cats[i].id == "MY" ? 42 : 30, 22 };
 }
 
 void CRTScreen::paint (juce::Graphics& g)
@@ -249,30 +556,30 @@ void CRTScreen::paint (juce::Graphics& g)
         auto col = cats[i].id == "MY" ? pal::aqua : pal::orange;
         if (on) { g.setColour (col); g.fillRect (t); }
         g.setColour (col); g.drawRect (t, 2);
-        pixelText (g, cats[i].id == "MY" ? "MIEI" : cats[i].id, t, 8.0f, on ? pal::bg : col, juce::Justification::centred);
+        pixelText (g, cats[i].id == "MY" ? "USER" : cats[i].id, t, 7.0f, on ? pal::bg : col, juce::Justification::centred);
     }
 
     juce::String catName;
-    for (auto& c : cats) if (c.id == category) catName = c.name;
-    pixelText (g, catName.toUpperCase() + "  " + juce::String (entries.size()) + " STAB", { 14, 42, getWidth() - 28, 14 }, 8.0f, pal::red);
+    for (auto& c : cats) if (c.id == category) catName = c.id == "MY" ? TR ("My samples") : c.name;
+    pixelText (g, catName.toUpperCase() + "  " + juce::String (entries.size()) + " STABS", { 14, 42, getWidth() - 28, 14 }, 8.0f, pal::red);
 
     int y = 62;
     if (entries.isEmpty())
     {
-        g.setFont (RetroFonts::vt (22.0f)); g.setColour (pal::yellow);
-        g.drawFittedText (category == "MY" ? "Premi + MIEI SAMPLE\ne scegli la tua cartella"
-                                           : "Libreria non trovata", { 14, y + 10, getWidth() - 28, 60 }, juce::Justification::topLeft, 3);
+        const auto msg = category == "MY" ? TR ("Press + MY SAMPLES\nand choose your folder") : TR ("Library not found");
+        g.setFont (RetroFonts::text (msg, 22.0f)); g.setColour (pal::yellow);
+        g.drawFittedText (msg, { 14, y + 10, getWidth() - 28, 60 }, juce::Justification::topLeft, 3);
     }
     for (int i = 0; i < rows && scroll + i < entries.size(); ++i)
     {
         auto& e = entries.getReference (scroll + i);
         bool sel = category == proc.getSelectedCategory() && e.name == proc.getSelectedName();
         juce::Rectangle<int> row (10, y + i * 24, getWidth() - 20, 23);
-        if (sel) { g.setColour (pal::yellow); g.fillRect (row); }
-        g.setFont (RetroFonts::vt (24.0f));
-        g.setColour (sel ? pal::bg : pal::yellow);
+        if (sel) { g.setColour (textColour()); g.fillRect (row); }
         auto nm = e.name.fromFirstOccurrenceOf ("-", false, false);
         if (nm.isEmpty()) nm = e.name;
+        g.setFont (RetroFonts::text (nm, 24.0f));
+        g.setColour (sel ? pal::bg : textColour());
         g.drawText ((sel ? "> " : "  ") + nm, row.withTrimmedLeft (6), juce::Justification::centredLeft, true);
     }
     // barra di scorrimento
@@ -285,20 +592,25 @@ void CRTScreen::paint (juce::Graphics& g)
         g.setColour (pal::orange); g.fillRect (track.withY (track.getY() + top * track.getHeight()).withHeight (frac * track.getHeight()));
     }
 
-    // forma d'onda dello stab selezionato
-    auto wr = juce::Rectangle<float> (14.0f, (float) getHeight() - 48.0f, 200.0f, 36.0f);
-    g.setColour (pal::aqua);
-    if (! wave.isEmpty())
+    // schermino della forma d'onda (con i cursori mentre suona)
     {
-        float bw = wr.getWidth() / (float) wave.size();
-        for (int i = 0; i < wave.size(); ++i)
+        auto info = juce::Rectangle<int> (14, getHeight() - 92, getWidth() - 28, 14);
+        bool playing = proc.playheads[0].load() >= 0.0f;
+        pixelText (g, playing ? "> PLAY" : "WAVE", info, 7.0f, playing ? pal::green : pal::tan);
+        if (! playing && (blink / 6) % 2 == 0)
+            pixelText (g, TR ("PRESS A KEY"), info.withTrimmedLeft (60), 7.0f, textColour(), juce::Justification::centredRight);
+        else if (playing)
         {
-            float h = juce::jmax (2.0f, wave[i] * wr.getHeight());
-            g.fillRect (juce::Rectangle<float> (wr.getX() + i * bw, wr.getCentreY() - h * 0.5f, juce::jmax (1.0f, bw - 1.0f), h));
+            int nv = 0; for (auto& p : proc.playheads) if (p.load() >= 0.0f) ++nv;
+            pixelText (g, TR ("VOICES") + " " + juce::String (nv), info.withTrimmedLeft (60), 7.0f, pal::orange, juce::Justification::centredRight);
         }
+        paintWave (g, juce::Rectangle<float> (14.0f, (float) getHeight() - 74.0f, (float) getWidth() - 28.0f, 60.0f));
     }
-    if ((blink / 6) % 2 == 0)
-        pixelText (g, "PREMI UN TASTO", { getWidth() - 170, getHeight() - 36, 158, 14 }, 8.0f, pal::yellow, juce::Justification::centredRight);
+
+    // easter egg e modalità attesa sopra la lista
+    auto listArea = juce::Rectangle<int> (6, 38, getWidth() - 12, rows * 24 + 28);
+    if (invaders > 0) paintInvaders (g, listArea);
+    else if (idleTicks > 30 * 45) paintAttract (g, listArea);
 
     // scanline e bagliore
     g.setColour (juce::Colours::black.withAlpha (0.28f));
@@ -313,6 +625,8 @@ void CRTScreen::paint (juce::Graphics& g)
 void CRTScreen::mouseDown (const juce::MouseEvent& e)
 {
     if (auto* p = getParentComponent()) p->grabKeyboardFocus();
+    if (idleTicks > 30 * 45 || invaders > 0) { idleTicks = 0; invaders = 0; repaint(); return; }
+    wake();
     auto& cats = proc.getLibrary().getCategories();
     for (int i = 0; i < cats.size(); ++i)
         if (tabRect (i).contains (e.getPosition())) { showCategory (cats[i].id); return; }
@@ -334,6 +648,9 @@ void CRTScreen::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelD
 
 void CRTScreen::step (int delta)
 {
+    // suono appena cambiato da fuori (un preset) e schermo non ancora aggiornato: le frecce partono da lì.
+    // Se invece hai sfogliato tu un'altra categoria (frecce destra/sinistra o linguette), si resta in quella.
+    if (seenVersion != proc.sampleVersion.load()) { category = proc.getSelectedCategory(); refresh(); }
     if (entries.isEmpty()) return;
     int sel = -1;
     for (int i = 0; i < entries.size(); ++i) if (category == proc.getSelectedCategory() && entries[i].name == proc.getSelectedName()) sel = i;
@@ -353,9 +670,15 @@ void CRTScreen::stepCategory (int delta)
 
 void CRTScreen::randomPick()
 {
-    if (entries.isEmpty()) return;
-    proc.selectSample (category, entries[juce::Random::getSystemRandom().nextInt (entries.size())].name);
+    // pesca da tutte le categorie (anche dai tuoi sample, se c'è una cartella)
+    juce::Array<LibraryEntry> all;
+    for (auto& cat : proc.getLibrary().getCategories()) all.addArray (proc.getLibrary().getEntries (cat.id));
+    if (all.isEmpty()) return;
+    auto& e = all.getReference (juce::Random::getSystemRandom().nextInt (all.size()));
+    proc.selectSample (e.category, e.name);
+    category = e.category;
     refresh();
+    wake();
 }
 
 // ======================= tastiera =======================
@@ -427,9 +750,9 @@ void KeyboardView::mouseUp (const juce::MouseEvent&)
 // ======================= preset =======================
 void PresetBar::timerCallback()
 {
-    if (proc.getPresetIndex() != seenIndex || proc.isPresetModified() != seenMod)
+    if (proc.getPresetIndex() != seenIndex || proc.isPresetModified() != seenMod || proc.getPresets().size() != seenCount)
     {
-        seenIndex = proc.getPresetIndex(); seenMod = proc.isPresetModified();
+        seenIndex = proc.getPresetIndex(); seenMod = proc.isPresetModified(); seenCount = proc.getPresets().size();
         repaint();
     }
 }
@@ -452,19 +775,21 @@ void PresetBar::paint (juce::Graphics& g)
     }
     auto& ps = proc.getPresets();
     int idx = proc.getPresetIndex();
-    juce::String top = "PRESET", name = "- SCEGLI UN PRESET -";
+    juce::String top = "PRESET", name = TR ("- CHOOSE A PRESET -");
     if (juce::isPositiveAndBelow (idx, ps.size()))
     {
         juce::String catName;
         for (auto& c : proc.getLibrary().getCategories()) if (c.id == ps[idx].category) catName = c.name;
+        if (ps[idx].user) catName = TR ("My presets");
         int n = 0, k = 0;
-        for (int i = 0; i < ps.size(); ++i) if (ps[i].category == ps[idx].category) { ++n; if (i <= idx) k = n; }
+        for (int i = 0; i < ps.size(); ++i)
+            if (ps[i].user == ps[idx].user && (ps[i].user || ps[i].category == ps[idx].category)) { ++n; if (i <= idx) k = n; }
         top = "PRESET " + juce::String (k).paddedLeft ('0', 2) + "/" + juce::String (n) + "  " + catName.toUpperCase();
         name = ps[idx].name.toUpperCase() + (proc.isPresetModified() ? " *" : "");
     }
     lcd.reduce (8, 0);
     pixelText (g, top, lcd.removeFromTop (lcd.getHeight() / 2).withTrimmedTop (4), 7.0f, pal::orange, juce::Justification::centredLeft);
-    g.setFont (RetroFonts::vt (24.0f)); g.setColour (pal::yellow);
+    g.setFont (RetroFonts::text (name, 24.0f)); g.setColour (pal::yellow);
     g.drawText (name, lcd.withTrimmedBottom (2), juce::Justification::centredLeft, true);
     g.setColour (juce::Colours::black.withAlpha (0.25f));
     for (int yy = 3; yy < getHeight() - 3; yy += 3) g.fillRect (3, yy, getWidth() - 6, 1);
@@ -483,17 +808,46 @@ void PresetBar::step (int delta)
 void PresetBar::showMenu()
 {
     auto& ps = proc.getPresets();
+    const int cur = proc.getPresetIndex();
     juce::PopupMenu menu;
+    menu.addSectionHeader ("PRESET");
     for (auto& c : proc.getLibrary().getCategories())
     {
         juce::PopupMenu sub;
+        bool here = false;
         for (int i = 0; i < ps.size(); ++i)
-            if (ps[i].category == c.id) sub.addItem (i + 1, ps[i].name, true, i == proc.getPresetIndex());
-        if (sub.getNumItems() > 0) menu.addSubMenu (c.name.toUpperCase(), sub, true, nullptr, ps[proc.getPresetIndex() < 0 ? 0 : proc.getPresetIndex()].category == c.id && proc.getPresetIndex() >= 0);
+            if (! ps[i].user && ps[i].category == c.id) { sub.addItem (i + 1, ps[i].name, true, i == cur); here = here || i == cur; }
+        if (sub.getNumItems() > 0) menu.addSubMenu (c.name.toUpperCase(), sub, true, nullptr, here);
     }
+    juce::PopupMenu mine, del;
+    bool hereMine = false;
+    for (int i = 0; i < ps.size(); ++i)
+        if (ps[i].user) { mine.addItem (i + 1, ps[i].name, true, i == cur); del.addItem (100000 + i, ps[i].name); hereMine = hereMine || i == cur; }
+    if (mine.getNumItems() == 0) mine.addItem (-1, TR ("(press SAVE to create one)"), false);
+    else { mine.addSeparator(); mine.addSubMenu (TR ("Delete..."), del); }
+    menu.addSeparator();
+    menu.addSubMenu (TR ("MY PRESETS"), mine, true, nullptr, hereMine);
+    menu.addItem (99999, TR ("Random preset"));
     juce::Component::SafePointer<PresetBar> safe (this);
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withMinimumWidth (getWidth()),
-                        [safe] (int r) { if (safe != nullptr && r > 0) { safe->proc.loadPreset (r - 1); safe->repaint(); } });
+                        [safe] (int r)
+                        {
+                            if (safe == nullptr || r <= 0) return;
+                            if (r == 99999) safe->randomPreset();
+                            else if (r >= 100000) safe->proc.deleteUserPreset (r - 100000);
+                            else safe->proc.loadPreset (r - 1);
+                            safe->repaint();
+                        });
+}
+
+void PresetBar::randomPreset()
+{
+    auto& ps = proc.getPresets();
+    if (ps.isEmpty()) return;
+    int idx = proc.getPresetIndex();
+    for (int tries = 0; tries < 8; ++tries) { int r = juce::Random::getSystemRandom().nextInt (ps.size()); if (r != idx) { idx = r; break; } }
+    proc.loadPreset (idx);
+    repaint();
 }
 
 void PresetBar::mouseDown (const juce::MouseEvent& e)
@@ -547,19 +901,28 @@ MainPanel::MainPanel (PaffettiProcessor& p)
       fltMode (p.apvts, "fltMode", { "LP", "BP", "HP" }),
       lfoShape (p.apvts, "lfoShape", { "SIN", "TRI", "RMP", "S&H" }),
       lfoSync (p.apvts, "lfoSync", { "SYNC" }),
-      presetBar (p), scope (p), meter (p), keyboard (p)
+      spType (p.apvts, "spType", { "TANK", "LONG", "MK1" }),
+      presetBar (p), langChips (p), routing (p), scope (p), meter (p), keyboard (p)
 {
     for (auto* s : { &sStab, &sDelay, &sFilter, &sPhaser, &sFlanger, &sSpring, &sOut }) addAndMakeVisible (s);
     addAndMakeVisible (screen);
     addAndMakeVisible (presetBar);
     setWantsKeyboardFocus (true);
-    for (auto* b : { &prevB, &nextB, &randB, &mineB }) addAndMakeVisible (b);
+    for (auto* b : { &prevB, &nextB, &randB, &mineB, &routeB, &saveB, &diceB }) addAndMakeVisible (b);
+    routeB.onClick = [this] { toggleRouting(); };
+    saveB.onClick = [this] { askSavePreset(); };
+    diceB.onClick = [this] { presetBar.randomPreset(); screen.wake(); };
+    addAndMakeVisible (langChips);
+    langChips.onChange = [this] { applyLanguage(); };
+    addChildComponent (routing);
+    routing.onClose = [this] { toggleRouting(); };
+    routing.onChange = [this] { timerCallback(); };
     prevB.onClick = [this] { screen.step (-1); };
     nextB.onClick = [this] { screen.step (1); };
     randB.onClick = [this] { screen.randomPick(); };
     mineB.onClick = [this]
     {
-        chooser = std::make_unique<juce::FileChooser> ("Scegli la cartella con i tuoi sample", proc.getLibrary().getUserFolder());
+        chooser = std::make_unique<juce::FileChooser> (TR ("Choose the folder with your samples"), proc.getLibrary().getUserFolder());
         chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
             [this] (const juce::FileChooser& fc)
             {
@@ -592,16 +955,67 @@ MainPanel::MainPanel (PaffettiProcessor& p)
     sFilter.addAndMakeVisible (fltMode); sFilter.addAndMakeVisible (lfoShape); sFilter.addAndMakeVisible (lfoSync); sFilter.addAndMakeVisible (scope);
     sPhaser.addAndMakeVisible (phSync); sPhaser.addAndMakeVisible (phStages);
     sFlanger.addAndMakeVisible (flSync);
+    sSpring.addAndMakeVisible (spType);
     sOut.addAndMakeVisible (meter);
     addAndMakeVisible (poly);
     addAndMakeVisible (keyboard);
+    applyLanguage();
     timerCallback();
     startTimerHz (10);
+}
+
+void MainPanel::applyLanguage()
+{
+    seenLang = lang::get();
+    mineB.setButtonText (TR ("+ MY SAMPLES"));
+    saveB.setButtonText (TR ("SAVE"));
+    routeB.setButtonText (routing.isVisible() ? TR ("CLOSE") : juce::String ("ROUTING"));
+    randB.setTooltip (TR ("Random stab from the whole library"));
+    diceB.setTooltip (TR ("Random preset"));
+    repaint();
+}
+
+// ======================= lingua =======================
+void LangChips::paint (juce::Graphics& g)
+{
+    for (int i = 0; i < lang::count; ++i)
+    {
+        auto r = chipRect (i);
+        const bool on = i == lang::get();
+        g.setColour (on ? pal::aqua : pal::panel); g.fillRect (r);
+        g.setColour (on ? pal::aqua : pal::rim.brighter (0.2f)); g.drawRect (r, 2);
+        pixelText (g, lang::chip (i), r, 6.0f, on ? pal::bg : pal::tan, juce::Justification::centred);
+    }
+}
+
+void LangChips::mouseDown (const juce::MouseEvent& e)
+{
+    for (int i = 0; i < lang::count; ++i)
+        if (chipRect (i).contains (e.getPosition()))
+        {
+            proc.setLanguage (i);
+            if (onChange) onChange();
+            repaint();
+            return;
+        }
 }
 
 bool MainPanel::keyPressed (const juce::KeyPress& k)
 {
     const int code = k.getKeyCode();
+    screen.wake();
+    // su su giu giu sinistra destra sinistra destra B A
+    keyTrail.add (code);
+    if (keyTrail.size() > 10) keyTrail.remove (0);
+    static const int secret[10] = { juce::KeyPress::upKey, juce::KeyPress::upKey, juce::KeyPress::downKey, juce::KeyPress::downKey,
+                                    juce::KeyPress::leftKey, juce::KeyPress::rightKey, juce::KeyPress::leftKey, juce::KeyPress::rightKey, 'B', 'A' };
+    if (keyTrail.size() == 10)
+    {
+        bool match = true;
+        for (int i = 0; i < 10; ++i) if (juce::CharacterFunctions::toUpperCase ((juce::juce_wchar) keyTrail[i]) != secret[i]) match = false;
+        if (match) { screen.startInvaders(); keyTrail.clear(); return true; }
+    }
+    if (code == juce::KeyPress::escapeKey && routing.isVisible()) { toggleRouting(); return true; }
     if (code == juce::KeyPress::downKey)     { screen.step (1);  return true; }
     if (code == juce::KeyPress::upKey)       { screen.step (-1); return true; }
     if (code == juce::KeyPress::rightKey)    { screen.stepCategory (1);  return true; }
@@ -611,8 +1025,64 @@ bool MainPanel::keyPressed (const juce::KeyPress& k)
     return false;
 }
 
+void MainPanel::mouseDoubleClick (const juce::MouseEvent& e)
+{
+    // doppio clic sul titolo: cambia il colore dei fosfori dello schermo (ambra, verde, acqua)
+    if (e.y < 64 && e.x < 440) screen.cyclePhosphor();
+}
+
+void MainPanel::toggleRouting()
+{
+    bool show = ! routing.isVisible();
+    routing.setVisible (show);
+    if (show) routing.toFront (false);
+    routeB.setButtonText (show ? TR ("CLOSE") : juce::String ("ROUTING"));
+    grabKeyboardFocus();
+}
+
+void MainPanel::askSavePreset()
+{
+    auto* aw = new juce::AlertWindow (TR ("SAVE PRESET"), TR ("Name of your preset (sound, knobs and FX order):"), juce::MessageBoxIconType::NoIcon, this);
+    auto& ps = proc.getPresets();
+    juce::String suggest = juce::isPositiveAndBelow (proc.getPresetIndex(), ps.size()) ? ps[proc.getPresetIndex()].name + " BL" : proc.getSelectedName();
+    aw->addTextEditor ("name", suggest);
+    aw->addButton (TR ("SAVE"), 1, juce::KeyPress (juce::KeyPress::returnKey));
+    aw->addButton (TR ("CANCEL"), 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    juce::Component::SafePointer<MainPanel> safe (this);
+    aw->enterModalState (true, juce::ModalCallbackFunction::create ([safe, aw] (int r)
+    {
+        if (safe == nullptr || r != 1) return;
+        auto name = aw->getTextEditorContents ("name");
+        if (! safe->proc.saveUserPreset (name))
+            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, TR ("SAVE PRESET"), TR ("Could not save the preset."));
+        safe->presetBar.repaint();
+    }), true);
+}
+
 void MainPanel::timerCallback()
 {
+    // lingua cambiata (anche da un'altra finestra del plugin): si aggiornano i testi
+    if (seenLang != lang::get()) applyLanguage();
+    // spie e posizione nella catena effetti
+    {
+        auto g = [this] (const char* id) { return proc.apvts.getRawParameterValue (id)->load(); };
+        auto order = proc.getFxOrder();
+        auto posOf = [&] (int b) { for (int i = 0; i < (int) order.size(); ++i) if (order[(size_t) i] == b) return i + 1; return 0; };
+        bool filterOn = ! (g ("fltMode") < 0.5f && g ("cutoff") >= 19000.0f && g ("fltEnv") < 0.01f && g ("lfoDepth") < 0.01f && g ("reso") < 0.05f);
+        struct S { Section* s; bool on; int pos; };
+        const S st[] = {
+            { &sStab, proc.playheads[0].load() >= 0.0f, 0 },
+            { &sDelay, g ("dlyMix") > 0.001f, posOf (PaffettiProcessor::fxDelay) },
+            { &sFilter, filterOn, posOf (PaffettiProcessor::fxFilter) },
+            { &sPhaser, g ("phMix") > 0.001f, posOf (PaffettiProcessor::fxPhaser) },
+            { &sFlanger, g ("flMix") > 0.001f, posOf (PaffettiProcessor::fxFlanger) },
+            { &sSpring, g ("spMix") > 0.001f || g ("sat") > 0.001f || g ("hiss") > 0.001f, juce::jmin (posOf (PaffettiProcessor::fxSpring), posOf (PaffettiProcessor::fxTape)) },
+            { &sOut, proc.meterPeak.load() > 0.001f, 0 } };
+        for (auto& x : st)
+            if (x.s->led != x.on || x.s->chainPos != x.pos) { x.s->led = x.on; x.s->chainPos = x.pos; x.s->repaint(); }
+        auto sc = "1UP " + juce::String (proc.notesPlayed.load()).paddedLeft ('0', 6);
+        if (sc != scoreText) { scoreText = sc; repaint (150, 8, 200, 16); }
+    }
     auto on = [this] (const char* id) { return proc.apvts.getRawParameterValue (id)->load() > 0.5f; };
     dlyDiv->setVisible (on ("dlySync")); dlyMs->setVisible (! on ("dlySync"));
     phDiv->setVisible (on ("phSync"));   phHz->setVisible (! on ("phSync"));
@@ -658,12 +1128,25 @@ void MainPanel::paint (juce::Graphics& g)
     g.setColour (pal::red);                  g.drawText (title, 25, 27, 600, 26, juce::Justification::centredLeft);
     g.setColour (pal::yellow);               g.drawText (title, 22, 24, 600, 26, juce::Justification::centredLeft);
 
-    pixelText (g, "POWERED BY", { 760, 20, 130, 12 }, 8.0f, pal::tan, juce::Justification::centredRight);
-    pixelText (g, "BLACK LOOPS", { 760, 36, 130, 12 }, 8.0f, pal::cream, juce::Justification::centredRight);
-    g.setColour (pal::green.withAlpha (0.35f)); g.fillEllipse (910.0f, 23.0f, 22.0f, 22.0f);
-    g.setColour (pal::green); g.fillRect (915, 28, 12, 12);
-    g.setColour (pal::edge); g.drawRect (915, 28, 12, 12, 2);
-    pixelText (g, bpmText, { 936, 26, 170, 16 }, 8.0f, pal::green);
+    pixelText (g, scoreText, { 162, 8, 190, 14 }, 7.0f, (proc.notesPlayed.load() / 16) % 2 ? pal::orange : pal::red);
+    pixelText (g, "POWERED BY", { 852, 20, 136, 12 }, 8.0f, pal::tan, juce::Justification::centredRight);
+    pixelText (g, "BLACK LOOPS", { 852, 36, 136, 12 }, 8.0f, pal::cream, juce::Justification::centredRight);
+    g.setColour (pal::green.withAlpha (0.35f)); g.fillEllipse (995.0f, 23.0f, 22.0f, 22.0f);
+    g.setColour (pal::green); g.fillRect (1000, 28, 12, 12);
+    g.setColour (pal::edge); g.drawRect (1000, 28, 12, 12, 2);
+    pixelText (g, bpmText.replace ("SYNC ", ""), { 1020, 22, 90, 12 }, 8.0f, pal::green);
+    pixelText (g, "BPM SYNC", { 1020, 36, 90, 12 }, 6.0f, pal::tan);
+
+    // viti del pannello
+    for (auto p : { juce::Point<float> (8.0f, 78.0f), juce::Point<float> ((float) getWidth() - 8.0f, 78.0f),
+                    juce::Point<float> (8.0f, (float) getHeight() - 8.0f), juce::Point<float> ((float) getWidth() - 8.0f, (float) getHeight() - 8.0f) })
+    {
+        g.setColour (pal::edge); g.fillEllipse (p.x - 5.0f, p.y - 4.0f, 10.0f, 10.0f);
+        g.setColour (pal::rim.brighter (0.5f)); g.fillEllipse (p.x - 5.0f, p.y - 5.0f, 10.0f, 10.0f);
+        g.setColour (pal::edge); g.drawLine (p.x - 3.0f, p.y + 3.0f, p.x + 3.0f, p.y - 3.0f, 1.5f);
+    }
+    // linea incisa sotto la testata
+    g.setColour (juce::Colour (0xff4a2c15)); g.fillRect (0, 72, getWidth(), 2);
 
     // cornice dello schermo
     auto frame = juce::Rectangle<int> (18, 84, 430, 526);
@@ -672,19 +1155,27 @@ void MainPanel::paint (juce::Graphics& g)
     g.setColour (juce::Colour (0xff6b3d18)); g.drawRect (frame.reduced (2), 3);
 
     // area tastiera
-    pixelText (g, "TASTO = ACCORDO", { 18, 652, 140, 12 }, 7.0f, pal::tan);
+    pixelText (g, TR ("KEY = CHORD"), { 18, 650, 140, 14 }, 7.0f, pal::tan);
+    pixelText (g, TR ("LANGUAGE"), { 1028, 634, 76, 12 }, 6.0f, pal::tan);
     g.setFont (RetroFonts::vt (22.0f)); g.setColour (pal::yellow);
     g.drawFittedText (chordText, { 18, 668, 136, 44 }, juce::Justification::topLeft, 2);
     pixelText (g, "POLY", { 1040, 696, 60, 12 }, 7.0f, pal::tan, juce::Justification::centredRight);
-    pixelText (g, "v0.3.1", { 1040, 752, 60, 12 }, 6.0f, pal::rim.brighter (0.5f), juce::Justification::centredRight);
+    pixelText (g, "MODEL PDC-86  -  BLACK LOOPS ELECTRONICS", { 166, 768, 600, 10 }, 6.0f, pal::rim.brighter (0.7f));
+    pixelText (g, "COLOR DISPLAY", { 18, 600, 430, 10 }, 6.0f, pal::rim.brighter (0.7f), juce::Justification::centred);
+    pixelText (g, "v0.4", { 1040, 752, 60, 12 }, 6.0f, pal::rim.brighter (0.5f), juce::Justification::centredRight);
 }
 
 void MainPanel::resized()
 {
     screen.setBounds (30, 96, 406, 452);
-    presetBar.setBounds (480, 10, 300, 48);
+    presetBar.setBounds (450, 10, 280, 48);
+    diceB.setBounds (736, 14, 38, 40);
+    saveB.setBounds (780, 14, 66, 40);
+    routeB.setBounds (212, 560, 82, 36);
+    routing.setBounds (18, 84, 430, 526);
     prevB.setBounds (30, 560, 40, 36); nextB.setBounds (76, 560, 40, 36); randB.setBounds (122, 560, 84, 36);
     mineB.setBounds (300, 560, 136, 36);
+    langChips.setBounds (1028, 649, 76, 43);
 
     const int gx = 462, gy = 84, cw = 315, gap = 10, rh = 124, rs = 134;
     sStab.setBounds    (gx,            gy,          cw, rh);
@@ -737,6 +1228,7 @@ void MainPanel::resized()
     flSync.setBounds (sFlanger.getWidth() - 12 - flSync.preferredWidth(), 12, flSync.preferredWidth(), 20);
 
     row (knobsOf (sSpring), 12, 49, 38);
+    spType.setBounds (sSpring.getWidth() - 12 - spType.preferredWidth(), 12, spType.preferredWidth(), 20);
     row (knobsOf (sOut), 12, 49, 38);
     meter.setBounds (200, 48, 90, 62);
 

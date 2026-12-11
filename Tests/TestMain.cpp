@@ -1,6 +1,7 @@
 // Banco di prova: suona il plugin offline e fotografa l'interfaccia (solo per verifica, non va nel plugin)
 #include "../Source/PluginProcessor.h"
 #include "../Source/PluginEditor.h"
+#include "../Source/Lang.h"
 
 struct FakePlayHead : juce::AudioPlayHead
 {
@@ -205,22 +206,25 @@ int main (int argc, char** argv)
             proc->prepareToPlay (sr, block);          // azzera code di delay e molla
             proc->loadPreset (i);
             double sum = 0; long cnt = 0;
-            const int total = (int) (sr * 6 / block);
+            const int total = (int) (sr * 10 / block);
             for (int b = 0; b < total; ++b)
             {
                 juce::MidiBuffer midi;
                 double t0 = b * (double) block, t1 = t0 + block;
-                for (int h = 0; h < 8; ++h)
+                for (int h = 0; h < 16; ++h)
                 {
-                    double on = (h + 0.5) * spb, off = on + spb * 0.25;
+                    double on = (h + 0.5) * spb * 1.25, off = on + spb * 0.25;
                     if (on >= t0 && on < t1) midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), (int) (on - t0));
                     if (off >= t0 && off < t1) midi.addEvent (juce::MidiMessage::noteOff (1, 60), (int) (off - t0));
                 }
+                // la posizione nel brano scorre veloce: in 10 secondi passano 32 battute, così ogni LFO a tempo
+                // (anche quelli da 32 battute e il random a gradini) fa almeno un giro intero e si misura il livello medio
+                ph.ppq = 128.0 * (double) b / (double) total;
                 buf.clear(); proc->processBlock (buf, midi);
                 for (int c = 0; c < 2; ++c) for (int s = 0; s < block; ++s) { double v = buf.getSample (c, s); sum += v * v; ++cnt; }
             }
             double rmsDb = 10.0 * std::log10 (sum / juce::jmax (1L, cnt) + 1e-12);
-            res->setProperty (ps[i].name, rmsDb);
+            res->setProperty (ps[i].id, rmsDb);
         }
         juce::File (cal).replaceWithText (juce::JSON::toString (juce::var (res.get())));
         std::cout << "Calibrazione scritta: " << cal << "\n";
@@ -258,6 +262,122 @@ int main (int argc, char** argv)
         std::cout << "Preset muti: " << silent << "\n";
     }
 
+    // ---- v0.4: ordine effetti, filtro sul mix, preset utente, cartella globale ----
+    {
+        // stesso suono con filtro per voce e con filtro dopo il delay: devono essere diversi e senza valori non validi
+        auto renderWith = [&] (const std::array<int, PaffettiProcessor::numFx>& ord)
+        {
+            proc->prepareToPlay (sr, block);
+            proc->loadPreset (0);
+            proc->setFxOrder (ord);
+            setP (*proc, "dlyMix", 0.5f); setP (*proc, "dlyFeed", 0.6f);
+            double sum = 0; bool bad2 = false;
+            for (int b = 0; b < (int) (sr * 3 / block); ++b)
+            {
+                juce::MidiBuffer midi;
+                if (b % 40 == 2) midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+                if (b % 40 == 12) midi.addEvent (juce::MidiMessage::noteOff (1, 60), 0);
+                buf.clear(); proc->processBlock (buf, midi);
+                for (int s = 0; s < block; ++s) { float v = buf.getSample (0, s); if (! std::isfinite (v)) bad2 = true; sum += v * v; }
+            }
+            return std::make_pair (10.0 * std::log10 (sum + 1e-12), bad2);
+        };
+        auto a = renderWith (PaffettiProcessor::defaultFxOrder());
+        auto b = renderWith ({ 1, 2, 3, 4, 0, 5 });
+        auto c2 = renderWith ({ 5, 4, 3, 2, 1, 0 });
+        std::cout << "Ordine effetti: standard " << juce::String (a.first, 1) << " dB, filtro dopo delay " << juce::String (b.first, 1)
+                  << " dB, tutto al contrario " << juce::String (c2.first, 1) << " dB, valori non validi: "
+                  << ((a.second || b.second || c2.second) ? "SI" : "no") << "\n";
+
+        // salva un preset utente con un ordine diverso e lo ricarica
+        proc->loadPreset (5);
+        proc->setFxOrder ({ 1, 2, 3, 4, 0, 5 });
+        setP (*proc, "cutoff", 1234.0f);
+        bool saved = proc->saveUserPreset ("Prova Banco Test");
+        int idx = -1; auto& ps = proc->getPresets();
+        for (int i = 0; i < ps.size(); ++i) if (ps[i].user && ps[i].name == "Prova Banco Test") idx = i;
+        proc->loadPreset (0);
+        proc->loadPreset (idx);
+        auto o = proc->getFxOrder();
+        std::cout << "Preset utente: salvato=" << (int) saved << " trovato=" << (idx >= 0) << " cutoff=" << proc->apvts.getRawParameterValue ("cutoff")->load()
+                  << " ordine=" << o[0] << o[1] << o[2] << o[3] << o[4] << o[5] << " cartella " << proc->getUserDataFolder().getFullPathName() << "\n";
+        // una nuova istanza vede il preset salvato e la cartella dei tuoi sample
+        auto userDir = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("pdc_miei");
+        userDir.createDirectory();
+        juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("pdc_test_chord.wav").deleteFile();
+        {
+            // un sample utente: copia di uno stab con un nome che contiene la tonalità
+            auto s = proc->getCurrentSample();
+            juce::WavAudioFormat wav; auto f = userDir.getChildFile ("Mio Accordo Dm7.wav"); f.deleteFile();
+            std::unique_ptr<juce::AudioFormatWriter> w (wav.createWriterFor (new juce::FileOutputStream (f), 44100.0, 2, 24, {}, 0));
+            w->writeFromAudioSampleBuffer (s->buffer, 0, s->buffer.getNumSamples());
+        }
+        proc->setUserFolder (userDir);
+        auto fresh = std::make_unique<PaffettiProcessor>();
+        bool seesPreset = false; for (auto& p : fresh->getPresets()) if (p.user && p.name == "Prova Banco Test") seesPreset = true;
+        std::cout << "Nuova istanza: vede il preset utente=" << (int) seesPreset << ", cartella sample=" << fresh->getLibrary().getUserFolder().getFullPathName()
+                  << " (" << fresh->getLibrary().getEntries ("MY").size() << " sample)\n";
+        // progetto salvato con un tuo sample e ordine personalizzato
+        fresh->selectSample ("MY", "Mio Accordo Dm7");
+        fresh->setFxOrder ({ 1, 0, 2, 3, 4, 5 });
+        juce::MemoryBlock mb2; fresh->getStateInformation (mb2);
+        auto again = std::make_unique<PaffettiProcessor>();
+        again->setStateInformation (mb2.getData(), (int) mb2.getSize());
+        auto o2 = again->getFxOrder();
+        std::cout << "Progetto riaperto: " << again->getSelectedCategory() << " / " << again->getSelectedName() << " ordine " << o2[0] << o2[1] << o2[2] << o2[3] << o2[4] << o2[5] << "\n";
+        proc->deleteUserPreset (idx);
+        bool gone = true; for (auto& p : proc->getPresets()) if (p.user && p.name == "Prova Banco Test") gone = false;
+        std::cout << "Preset utente eliminato: " << (int) gone << "\n";
+    }
+
+    // ---- v0.4: i tre modelli di molla, progetti vecchi su MK1, preset ritrovati dall'identificativo ----
+    {
+        auto renderSpring = [&] (int model)
+        {
+            proc->prepareToPlay (sr, block);
+            proc->loadPreset (50);                     // un preset Riddim & Sound: molla in evidenza
+            setP (*proc, "spType", (float) model); setP (*proc, "spMix", 0.7f); setP (*proc, "dlyMix", 0.0f); setP (*proc, "hiss", 0.0f);
+            double sum = 0, tail = 0; bool bad2 = false; float pk = 0;
+            const int total = (int) (sr * 4 / block);
+            for (int b = 0; b < total; ++b)
+            {
+                juce::MidiBuffer midi;
+                if (b == 2) midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+                if (b == 40) midi.addEvent (juce::MidiMessage::noteOff (1, 60), 0);
+                buf.clear(); proc->processBlock (buf, midi);
+                for (int c = 0; c < 2; ++c) for (int k = 0; k < block; ++k)
+                {
+                    float v = buf.getSample (c, k); if (! std::isfinite (v)) bad2 = true;
+                    sum += v * v; if (b > (int) (sr * 1.5 / block)) tail += v * v; pk = juce::jmax (pk, std::abs (v));
+                }
+            }
+            std::cout << "  molla " << (model == 0 ? "TANK" : model == 1 ? "LONG" : "MK1 ") << ": energia " << juce::String (10.0 * std::log10 (sum + 1e-12), 1)
+                      << " dB, coda dopo 1,5 s " << juce::String (10.0 * std::log10 (tail + 1e-12), 1) << " dB, picco " << juce::String (juce::Decibels::gainToDecibels (pk), 1)
+                      << " dB" << (bad2 ? "  VALORI NON VALIDI" : "") << "\n";
+        };
+        std::cout << "Modelli di molla:\n";
+        for (int m = 0; m < 3; ++m) renderSpring (m);
+
+        // progetto "vecchio" (come lo salvava la 0.3.1: niente versione, niente modello di molla, preset solo come numero)
+        proc->loadPreset (12);
+        juce::MemoryBlock mbNew; proc->getStateInformation (mbNew);
+        auto xml = juce::AudioProcessor::getXmlFromBinary (mbNew.getData(), (int) mbNew.getSize());
+        auto st = juce::ValueTree::fromXml (*xml);
+        st.removeProperty ("stateVersion", nullptr); st.removeProperty ("presetId", nullptr); st.removeProperty ("presetName", nullptr);
+        st.removeProperty ("fxOrder", nullptr); st.removeProperty ("samplePath", nullptr);
+        for (int i = st.getNumChildren(); --i >= 0;) if (st.getChild (i).getProperty ("id").toString() == "spType") st.removeChild (i, nullptr);
+        juce::MemoryBlock mbOld; { auto x = st.createXml(); juce::AudioProcessor::copyXmlToBinary (*x, mbOld); }
+        auto oldP = std::make_unique<PaffettiProcessor>();
+        oldP->setStateInformation (mbOld.getData(), (int) mbOld.getSize());
+        std::cout << "Progetto vecchio riaperto: " << oldP->getSelectedName() << ", preset n. " << oldP->getPresetIndex()
+                  << ", molla = " << (int) oldP->apvts.getRawParameterValue ("spType")->load() << " (2 = MK1, quella di prima)\n";
+        auto newP = std::make_unique<PaffettiProcessor>();
+        newP->setStateInformation (mbNew.getData(), (int) mbNew.getSize());
+        std::cout << "Progetto nuovo riaperto: " << newP->getSelectedName() << ", preset n. " << newP->getPresetIndex() << " ("
+                  << (newP->getPresetIndex() >= 0 ? newP->getPresets()[newP->getPresetIndex()].id : juce::String ("-")) << "), molla = "
+                  << (int) newP->apvts.getRawParameterValue ("spType")->load() << " (0 = TANK)\n";
+    }
+
     // fotografia dell'interfaccia
     proc->selectSample ("MD", lib.getEntries ("MD")[0].name);
     if (auto s = proc->getCurrentSample())
@@ -284,7 +404,7 @@ int main (int argc, char** argv)
             std::cout << "Destra + giù: -> " << proc->getSelectedCategory() << " / " << proc->getSelectedName() << "\n";
             panel.keyPressed (juce::KeyPress (juce::KeyPress::pageDownKey));
             std::cout << "Pagina giù (preset successivo): " << proc->getPresetIndex() << " " << proc->getSelectedName() << "\n";
-            proc->loadPreset (11);   // per la foto: un preset Basic Channel
+            proc->loadPreset (91);   // per la foto: un preset Dubmuja (filtro dopo il delay)
             panel.keyPressed (juce::KeyPress (juce::KeyPress::downKey));
             std::cout << "Preset + giù: " << proc->getSelectedName() << " modificato=" << (int) proc->isPresetModified() << "\n";
         }
@@ -296,6 +416,44 @@ int main (int argc, char** argv)
         int dark = 0, tot = 0;
         for (int y = 0; y < img.getHeight(); y += 4) for (int x = 0; x < img.getWidth(); x += 4) { auto c = img.getPixelAt (x, y); ++tot; if (c.getBrightness() < 0.06f) ++dark; }
         std::cout << "Interfaccia: " << img.getWidth() << "x" << img.getHeight() << ", pixel neri " << (100 * dark / tot) << "%\n";
+        // foto con il pannello ROUTING aperto
+        if (auto* pe = dynamic_cast<PaffettiEditor*> (ed.get()))
+        {
+            pe->getPanel().toggleRouting();
+            auto imgR = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+            juce::FileOutputStream osr (outDir.getChildFile ("ui_routing.png")); juce::PNGImageFormat pr; pr.writeImageToStream (imgR, osr);
+            pe->getPanel().toggleRouting();
+            // gli easter egg: Dub Invaders e la modalità "insert coin"
+            pe->getPanel().getScreen().startInvaders();
+            auto imgI = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+            juce::FileOutputStream osi (outDir.getChildFile ("ui_invaders.png")); pr.writeImageToStream (imgI, osi);
+            pe->getPanel().getScreen().showAttract();
+            auto imgA = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+            juce::FileOutputStream osa (outDir.getChildFile ("ui_attract.png")); pr.writeImageToStream (imgA, osa);
+            pe->getPanel().getScreen().stopShow();
+        }
+        // tutte le lingue: pannello principale e pannello ROUTING
+        if (auto* pe = dynamic_cast<PaffettiEditor*> (ed.get()))
+        {
+            for (int l = 0; l < lang::count; ++l)
+            {
+                proc->setLanguage (l);
+                pe->getPanel().applyLanguage();
+                if (l == lang::DE) proc->selectSample ("MY", "nessuno");           // per vedere anche i testi lunghi
+                if (l == lang::JA || l == lang::FR) pe->getPanel().getScreen().showCategory ("XX");   // categoria vuota: messaggio a schermo
+                auto im = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+                juce::FileOutputStream o1 (outDir.getChildFile ("ui_" + lang::code (l) + ".png")); juce::PNGImageFormat pf; pf.writeImageToStream (im, o1);
+                pe->getPanel().toggleRouting();
+                auto im2 = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+                juce::FileOutputStream o2 (outDir.getChildFile ("ui_routing_" + lang::code (l) + ".png")); pf.writeImageToStream (im2, o2);
+                pe->getPanel().toggleRouting();
+                pe->getPanel().getScreen().showCategory (proc->getSelectedCategory());
+            }
+            auto fresh2 = std::make_unique<PaffettiProcessor>();      // la lingua scelta vale per le istanze nuove
+            std::cout << "Lingua salvata e riletta da una nuova istanza: " << lang::code (lang::get()) << "\n";
+            proc->setLanguage (lang::EN);
+            pe->getPanel().applyLanguage();
+        }
         ed->setSize (PaffettiEditor::W * 3 / 4, PaffettiEditor::H * 3 / 4);
         auto img2 = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
         juce::FileOutputStream os2 (outDir.getChildFile ("ui_small.png")); png.writeImageToStream (img2, os2);

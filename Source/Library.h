@@ -35,6 +35,7 @@ public:
     juce::File getUserFolder() const { return userFolder; }
 
     std::shared_ptr<SampleData> load (const LibraryEntry& e);
+    static LibraryEntry entryForFile (const juce::File& f);   // un sample utente fuori dalla cartella attuale
 
     juce::File getFactoryFolder() const { return factoryFolder; }
     bool factoryFound() const { return packFile.existsAsFile() || factoryFolder.isDirectory(); }

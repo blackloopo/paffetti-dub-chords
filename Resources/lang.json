@@ -1,0 +1,308 @@
+{
+ "languages": [
+  {
+   "code": "en",
+   "chip": "EN",
+   "name": "English"
+  },
+  {
+   "code": "it",
+   "chip": "IT",
+   "name": "Italiano"
+  },
+  {
+   "code": "de",
+   "chip": "DE",
+   "name": "Deutsch"
+  },
+  {
+   "code": "es",
+   "chip": "ES",
+   "name": "Español"
+  },
+  {
+   "code": "fr",
+   "chip": "FR",
+   "name": "Français"
+  },
+  {
+   "code": "ja",
+   "chip": "JP",
+   "name": "日本語"
+  }
+ ],
+ "strings": [
+  {
+   "en": "FX ORDER",
+   "it": "ORDINE EFFETTI",
+   "de": "EFFEKT-REIHENFOLGE",
+   "es": "ORDEN DE EFECTOS",
+   "fr": "ORDRE DES EFFETS",
+   "ja": "エフェクトの順番"
+  },
+  {
+   "en": "Top to bottom: drag or use the arrows",
+   "it": "Dall'alto al basso: trascina o usa le frecce",
+   "de": "Von oben nach unten: ziehen oder Pfeile nutzen",
+   "es": "De arriba abajo: arrastra o usa las flechas",
+   "fr": "De haut en bas : glisse ou utilise les flèches",
+   "ja": "上から下へ：ドラッグか矢印で並べ替え"
+  },
+  {
+   "en": "STAB  (SAMPLE + VOICES)",
+   "it": "STAB  (SAMPLE + VOCI)",
+   "de": "STAB  (SAMPLE + STIMMEN)",
+   "es": "STAB  (SAMPLE + VOCES)",
+   "fr": "STAB  (SAMPLE + VOIX)",
+   "ja": "スタブ（サンプル＋ボイス）"
+  },
+  {
+   "en": "on every hit",
+   "it": "su ogni colpo",
+   "de": "auf jedem Anschlag",
+   "es": "en cada golpe",
+   "fr": "sur chaque note",
+   "ja": "1音ごとにかかる"
+  },
+  {
+   "en": "on mix and echoes",
+   "it": "sul mix e le eco",
+   "de": "auf Mix und Echos",
+   "es": "en mezcla y ecos",
+   "fr": "sur mix et échos",
+   "ja": "ミックスとエコーにかかる"
+  },
+  {
+   "en": "swirling phase",
+   "it": "fase che gira",
+   "de": "kreisende Phase",
+   "es": "fase giratoria",
+   "fr": "phase tournante",
+   "ja": "うねるフェイズ"
+  },
+  {
+   "en": "metallic jet",
+   "it": "jet metallico",
+   "de": "metallischer Jet",
+   "es": "jet metálico",
+   "fr": "jet métallique",
+   "ja": "メタリックなジェット"
+  },
+  {
+   "en": "tape echo",
+   "it": "eco a nastro",
+   "de": "Bandecho",
+   "es": "eco de cinta",
+   "fr": "écho à bande",
+   "ja": "テープエコー"
+  },
+  {
+   "en": "spring reverb",
+   "it": "riverbero a molla",
+   "de": "Federhall",
+   "es": "reverb de muelles",
+   "fr": "réverbe à ressorts",
+   "ja": "スプリングリバーブ"
+  },
+  {
+   "en": "tape and hiss",
+   "it": "nastro e fruscio",
+   "de": "Band und Rauschen",
+   "es": "cinta y soplido",
+   "fr": "bande et souffle",
+   "ja": "テープとヒスノイズ"
+  },
+  {
+   "en": "EQ + VOLUME  >  OUTPUT",
+   "it": "EQ + VOLUME  >  USCITA",
+   "de": "EQ + VOLUME  >  AUSGANG",
+   "es": "EQ + VOLUMEN  >  SALIDA",
+   "fr": "EQ + VOLUME  >  SORTIE",
+   "ja": "EQ＋ボリューム  >  出力"
+  },
+  {
+   "en": "RESET",
+   "it": "RESET",
+   "de": "RESET",
+   "es": "RESET",
+   "fr": "RESET",
+   "ja": "リセット"
+  },
+  {
+   "en": "CLOSE",
+   "it": "CHIUDI",
+   "de": "SCHLIESSEN",
+   "es": "CERRAR",
+   "fr": "FERMER",
+   "ja": "閉じる"
+  },
+  {
+   "en": "My samples",
+   "it": "I miei sample",
+   "de": "Meine Samples",
+   "es": "Mis samples",
+   "fr": "Mes samples",
+   "ja": "マイサンプル"
+  },
+  {
+   "en": "Press + MY SAMPLES\nand choose your folder",
+   "it": "Premi + MIEI SAMPLE\ne scegli la tua cartella",
+   "de": "Drücke + MEINE SAMPLES\nund wähle deinen Ordner",
+   "es": "Pulsa + MIS SAMPLES\ny elige tu carpeta",
+   "fr": "Appuie sur + MES SAMPLES\net choisis ton dossier",
+   "ja": "「+ マイサンプル」を押して\nフォルダを選んでください"
+  },
+  {
+   "en": "Library not found",
+   "it": "Libreria non trovata",
+   "de": "Bibliothek nicht gefunden",
+   "es": "Biblioteca no encontrada",
+   "fr": "Bibliothèque introuvable",
+   "ja": "ライブラリが見つかりません"
+  },
+  {
+   "en": "PRESS A KEY",
+   "it": "PREMI UN TASTO",
+   "de": "TASTE DRÜCKEN",
+   "es": "PULSA UNA TECLA",
+   "fr": "APPUIE SUR UNE TOUCHE",
+   "ja": "キーを押して演奏"
+  },
+  {
+   "en": "VOICES",
+   "it": "VOCI",
+   "de": "STIMMEN",
+   "es": "VOCES",
+   "fr": "VOIX",
+   "ja": "ボイス"
+  },
+  {
+   "en": "- CHOOSE A PRESET -",
+   "it": "- SCEGLI UN PRESET -",
+   "de": "- PRESET WÄHLEN -",
+   "es": "- ELIGE UN PRESET -",
+   "fr": "- CHOISIS UN PRESET -",
+   "ja": "- プリセットを選択 -"
+  },
+  {
+   "en": "My presets",
+   "it": "I miei preset",
+   "de": "Meine Presets",
+   "es": "Mis presets",
+   "fr": "Mes presets",
+   "ja": "マイプリセット"
+  },
+  {
+   "en": "(press SAVE to create one)",
+   "it": "(premi SALVA per crearne uno)",
+   "de": "(SPEICHERN drücken, um eins anzulegen)",
+   "es": "(pulsa GUARDAR para crear uno)",
+   "fr": "(appuie sur SAUVER pour en créer un)",
+   "ja": "（「保存」を押すと作成できます）"
+  },
+  {
+   "en": "Delete...",
+   "it": "Elimina...",
+   "de": "Löschen...",
+   "es": "Eliminar...",
+   "fr": "Supprimer...",
+   "ja": "削除..."
+  },
+  {
+   "en": "MY PRESETS",
+   "it": "I MIEI PRESET",
+   "de": "MEINE PRESETS",
+   "es": "MIS PRESETS",
+   "fr": "MES PRESETS",
+   "ja": "マイプリセット"
+  },
+  {
+   "en": "Random preset",
+   "it": "Preset a caso",
+   "de": "Zufälliges Preset",
+   "es": "Preset al azar",
+   "fr": "Preset au hasard",
+   "ja": "ランダムプリセット"
+  },
+  {
+   "en": "+ MY SAMPLES",
+   "it": "+ MIEI SAMPLE",
+   "de": "+ MEINE SAMPLES",
+   "es": "+ MIS SAMPLES",
+   "fr": "+ MES SAMPLES",
+   "ja": "+ マイサンプル"
+  },
+  {
+   "en": "SAVE",
+   "it": "SALVA",
+   "de": "SPEICHERN",
+   "es": "GUARDAR",
+   "fr": "SAUVER",
+   "ja": "保存"
+  },
+  {
+   "en": "SAVE PRESET",
+   "it": "SALVA PRESET",
+   "de": "PRESET SPEICHERN",
+   "es": "GUARDAR PRESET",
+   "fr": "SAUVER LE PRESET",
+   "ja": "プリセットを保存"
+  },
+  {
+   "en": "Name of your preset (sound, knobs and FX order):",
+   "it": "Nome del tuo preset (suono, manopole e ordine effetti):",
+   "de": "Name deines Presets (Sound, Regler und Effekt-Reihenfolge):",
+   "es": "Nombre de tu preset (sonido, controles y orden de efectos):",
+   "fr": "Nom de ton preset (son, réglages et ordre des effets) :",
+   "ja": "プリセット名（サウンド、ノブ、エフェクトの順番を保存）："
+  },
+  {
+   "en": "CANCEL",
+   "it": "ANNULLA",
+   "de": "ABBRECHEN",
+   "es": "CANCELAR",
+   "fr": "ANNULER",
+   "ja": "キャンセル"
+  },
+  {
+   "en": "Could not save the preset.",
+   "it": "Non sono riuscito a salvare il preset.",
+   "de": "Das Preset konnte nicht gespeichert werden.",
+   "es": "No se pudo guardar el preset.",
+   "fr": "Impossible d'enregistrer le preset.",
+   "ja": "プリセットを保存できませんでした。"
+  },
+  {
+   "en": "KEY = CHORD",
+   "it": "TASTO = ACCORDO",
+   "de": "TASTE = AKKORD",
+   "es": "TECLA = ACORDE",
+   "fr": "TOUCHE = ACCORD",
+   "ja": "1キー＝1コード"
+  },
+  {
+   "en": "Choose the folder with your samples",
+   "it": "Scegli la cartella con i tuoi sample",
+   "de": "Wähle den Ordner mit deinen Samples",
+   "es": "Elige la carpeta con tus samples",
+   "fr": "Choisis le dossier avec tes samples",
+   "ja": "サンプルのフォルダを選択"
+  },
+  {
+   "en": "Random stab from the whole library",
+   "it": "Stab a caso da tutta la libreria",
+   "de": "Zufälliger Stab aus der ganzen Bibliothek",
+   "es": "Stab al azar de toda la biblioteca",
+   "fr": "Stab au hasard dans toute la bibliothèque",
+   "ja": "ライブラリ全体からランダムに選択"
+  },
+  {
+   "en": "LANGUAGE",
+   "it": "LINGUA",
+   "de": "SPRACHE",
+   "es": "IDIOMA",
+   "fr": "LANGUE",
+   "ja": "言語"
+  }
+ ]
+}

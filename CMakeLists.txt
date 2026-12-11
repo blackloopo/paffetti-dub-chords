@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(PaffettiDubChords VERSION 0.3.1)
+project(PaffettiDubChords VERSION 0.4.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,12 +16,15 @@ option(PDC_BUILD_TESTS  "Compila il banco di prova (solo Linux)" OFF)
 juce_add_binary_data(PDCBinary SOURCES
     Resources/Fonts/PressStart2P-Regular.ttf
     Resources/Fonts/VT323-Regular.ttf
-    Resources/presets.json)
+    Resources/Fonts/DotGothic16-Regular.ttf
+    Resources/presets.json
+    Resources/lang.json)
 
 set(PDC_SOURCES
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
-    Source/Library.cpp)
+    Source/Library.cpp
+    Source/Lang.cpp)
 
 set(PDC_DEFS
     JUCE_WEB_BROWSER=0
@@ -65,6 +68,10 @@ if(PDC_BUILD_PLUGIN)
     target_sources(PaffettiDubChords PRIVATE ${PDC_SOURCES})
     target_compile_definitions(PaffettiDubChords PUBLIC ${PDC_DEFS})
     target_link_libraries(PaffettiDubChords PRIVATE ${PDC_LIBS})
+    if(MSVC)
+        # i sorgenti sono in UTF-8 (commenti con lettere accentate)
+        target_compile_options(PaffettiDubChords PRIVATE /utf-8)
+    endif()
 endif()
 
 if(PDC_BUILD_TESTS)

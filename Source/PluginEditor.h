@@ -23,6 +23,9 @@ struct RetroFonts
 {
     static juce::Font pixel (float h);
     static juce::Font vt (float h);
+    static juce::Font jp (float h);                                   // pixel giapponese (DotGothic16)
+    static juce::Font text (const juce::String& content, float h);    // VT323, o il giapponese se il testo lo richiede
+    static bool hasWide (const juce::String&);
 };
 
 class RetroLNF : public juce::LookAndFeel_V4
@@ -30,6 +33,10 @@ class RetroLNF : public juce::LookAndFeel_V4
 public:
     RetroLNF();
     void drawRotarySlider (juce::Graphics&, int x, int y, int w, int h, float pos, float start, float end, juce::Slider&) override;
+    juce::Font getPopupMenuFont() override;
+    juce::Font getAlertWindowMessageFont() override;
+    juce::Font getAlertWindowTitleFont() override;
+    juce::Font getTextButtonFont (juce::TextButton&, int) override;
 };
 
 // manopola con nome e valore
@@ -78,7 +85,13 @@ public:
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
     void step (int delta);
     void stepCategory (int delta);
-    void randomPick();
+    void randomPick();          // pesca da TUTTA la libreria
+    void wake() { idleTicks = 0; }
+    void startInvaders() { invaders = 30 * 9; wake(); }
+    void showAttract() { invaders = 0; idleTicks = 30 * 46; repaint(); }      // modalità "insert coin" subito (per le prove)
+    void stopShow() { invaders = 0; idleTicks = 0; repaint(); }
+    void cyclePhosphor() { phosphor = (phosphor + 1) % 3; repaint(); }
+    void mouseMove (const juce::MouseEvent&) override { wake(); }
     void showCategory (const juce::String& id);
     void refresh();
 private:
@@ -90,7 +103,12 @@ private:
     juce::Array<LibraryEntry> entries;
     int scroll = 0; int blink = 0; int seenVersion = -1;
     juce::Array<float> wave;
-    static constexpr int rows = 13;
+    static constexpr int rows = 12;
+    int idleTicks = 0, invaders = 0, lastNotes = 0, phosphor = 0, frame = 0;
+    juce::Colour textColour() const;
+    void paintWave (juce::Graphics&, juce::Rectangle<float>);
+    void paintAttract (juce::Graphics&, juce::Rectangle<int>);
+    void paintInvaders (juce::Graphics&, juce::Rectangle<int>);
 };
 
 class KeyboardView : public juce::Component, private juce::Timer
@@ -114,6 +132,42 @@ public:
     Section (const juce::String& t, juce::Colour c) : title (t), colour (c) {}
     void paint (juce::Graphics&) override;
     juce::String title; juce::Colour colour;
+    bool led = false;       // effetto attivo
+    int chainPos = 0;       // posizione nell'ordine effetti (0 = nessun numero)
+};
+
+// pulsantini della lingua: EN IT DE / ES FR JP
+class LangChips : public juce::Component
+{
+public:
+    explicit LangChips (PaffettiProcessor& p) : proc (p) {}
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    std::function<void()> onChange;
+private:
+    juce::Rectangle<int> chipRect (int i) const { return { (i % 3) * 25, (i / 3) * 23, 22, 20 }; }
+    PaffettiProcessor& proc;
+};
+
+// pannello ROUTING: ordine degli effetti (trascina o usa le frecce)
+class RoutingPanel : public juce::Component
+{
+public:
+    explicit RoutingPanel (PaffettiProcessor& p) : proc (p) {}
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseDrag (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
+    std::function<void()> onClose, onChange;
+private:
+    juce::Rectangle<int> rowRect (int i) const { return { 14, 120 + i * 52, getWidth() - 28, 42 }; }
+    juce::Rectangle<int> upRect (int i) const { auto r = rowRect (i); return { r.getRight() - 76, r.getY() + 6, 32, 30 }; }
+    juce::Rectangle<int> downRect (int i) const { auto r = rowRect (i); return { r.getRight() - 38, r.getY() + 6, 32, 30 }; }
+    juce::Rectangle<int> resetRect() const { return { 14, getHeight() - 48, 120, 34 }; }
+    juce::Rectangle<int> closeRect() const { return { getWidth() - 134, getHeight() - 48, 120, 34 }; }
+    void move (int from, int to);
+    PaffettiProcessor& proc;
+    int dragging = -1;
 };
 
 class Meter : public juce::Component, private juce::Timer
@@ -147,10 +201,11 @@ public:
     void mouseDown (const juce::MouseEvent&) override;
     void step (int delta);
     void showMenu();
+    void randomPreset();
 private:
     void timerCallback() override;
     PaffettiProcessor& proc;
-    int seenIndex = -2; bool seenMod = false;
+    int seenIndex = -2; bool seenMod = false; int seenCount = -1;
 };
 
 class MainPanel : public juce::Component, private juce::Timer
@@ -160,19 +215,30 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     bool keyPressed (const juce::KeyPress&) override;
-    void mouseDown (const juce::MouseEvent&) override { grabKeyboardFocus(); }
+    void mouseDown (const juce::MouseEvent&) override { grabKeyboardFocus(); screen.wake(); }
+    void mouseDoubleClick (const juce::MouseEvent&) override;
     CRTScreen& getScreen() { return screen; }
+    RoutingPanel& getRouting() { return routing; }
+    void toggleRouting();
+    void askSavePreset();
+    void applyLanguage();           // testi dei pulsanti nella lingua scelta
 private:
     void timerCallback() override;
     PaffettiProcessor& proc;
     CRTScreen screen;
     PresetBar presetBar;
-    PixelButton prevB { "<", pal::yellow }, nextB { ">", pal::yellow }, randB { "RANDOM", pal::green }, mineB { "+ MIEI SAMPLE", pal::aqua };
+    PixelButton prevB { "<", pal::yellow }, nextB { ">", pal::yellow }, randB { "RANDOM", pal::green }, mineB { "+ MY SAMPLES", pal::aqua },
+                routeB { "ROUTING", pal::orange }, saveB { "SAVE", pal::yellow }, diceB { "?", pal::green };
+    LangChips langChips;
+    int seenLang = -1;
+    RoutingPanel routing;
+    juce::Array<int> keyTrail;      // per un certo codice segreto
+    juce::String scoreText;
     Section sStab { "STAB", pal::yellow }, sDelay { "TAPE DELAY", pal::orange }, sFilter { "DUB FILTER", pal::green }, sPhaser { "PHASER", pal::red },
             sFlanger { "FLANGER", pal::aqua }, sSpring { "SPRING + TAPE", pal::green }, sOut { "OUTPUT", pal::cream };
     juce::OwnedArray<Knob> knobs;
     Knob *dlyDiv, *dlyMs, *phDiv, *phHz, *flDiv, *flHz, *lfoDiv, *lfoHz;
-    PixelChoice dlySync, dlyPing, dlySweepDiv, phSync, phStages, flSync, poly, fltMode, lfoShape, lfoSync;
+    PixelChoice dlySync, dlyPing, dlySweepDiv, phSync, phStages, flSync, poly, fltMode, lfoShape, lfoSync, spType;
     FilterScope scope;
     Meter meter;
     KeyboardView keyboard;

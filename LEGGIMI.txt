@@ -1,11 +1,12 @@
-PAFFETTI DUB CHORDS  v0.3.1
+PAFFETTI DUB CHORDS  v0.4
 Powered by Black Loops
 
 Sampler di stab dub techno: ogni tasto suona un accordo completo.
-290 stab in 9 categorie (Mango, Basic Channel, Woompf, Phylyps, Maurizio,
-Rhythm & Sound, Chain Reaction, Swayzak, Moving) + la tua cartella "I miei sample".
+373 stab in 10 categorie (Mango, Basik Channel, Woompf, Phylops, Mauritzio,
+Riddim & Sound, Chain Reaktion, Swayzek, Moving, Dubmuja) + la tua cartella.
+100 preset. Interfaccia in inglese, italiano, tedesco, spagnolo, francese e giapponese.
 
-INSTALLAZIONE
+INSTALLAZIONE A MANO (macOS) - oppure usa l'Installer
 1. Copia "Paffetti Dub Chords.vst3" nella cartella:
    Macintosh HD > Utenti > (il tuo nome) > Libreria > Audio > Plug-Ins > VST3
 2. Copia "Paffetti Dub Chords.component" nella cartella:
@@ -19,24 +20,36 @@ INSTALLAZIONE
 
    xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Paffetti Dub Chords.component"
 
-4. In Ableton: Preferenze > Plug-in > "Ricerca nuovamente" (Rescan).
+4. In Ableton Live: Settings > Plug-Ins > "Rescan".
    Lo trovi negli strumenti sotto Black Loops.
 
 COME SI SUONA
+- C3 suona l'accordo alla sua altezza originale; gli altri tasti lo traspongono.
 - PRESET: il display in alto. < > = preset precedente/successivo, clic sul nome =
-  menu diviso per categoria (10 preset per ognuna delle 9 categorie, volumi livellati).
+  menu diviso per categoria (10 preset per ognuna delle 10 categorie, volumi livellati).
   Puoi sempre cambiare stab a mano: il nome del preset prende un asterisco (*).
+- SAVE (SALVA): salva un tuo preset (suono, manopole e ordine effetti). I tuoi preset
+  stanno nel menu sotto I MIEI PRESET e tornano in ogni progetto e in ogni nuova istanza.
+- Pulsante "?": carica un preset a caso. RANDOM: pesca uno stab a caso da tutta la libreria.
 - TASTIERA DEL COMPUTER (clicca prima sulla finestra del plugin):
   freccia giù/su = stab successivo/precedente, freccia destra/sinistra = categoria,
   Pagina giù/su = preset successivo/precedente.
-- C3 suona l'accordo alla sua altezza originale; gli altri tasti lo traspongono.
-- Clicca le categorie sullo schermo, la rotella scorre la lista, < > cambiano stab.
+- Lo schermino sotto la lista mostra la forma d'onda e dove sta suonando ogni voce.
 - Doppio clic su una manopola = valore iniziale.
 - DUB FILTER: ogni colpo ha il suo filtro (LP/BP/HP), con inviluppo, RANDOM e LFO a tempo.
   È lui che dà il movimento: prova BP, CUTOFF intorno a 700, LFO 4 bar, DEPTH 40%.
 - SYNC acceso: LFO, delay, phaser e flanger seguono il tempo del progetto.
 - SWEEP nel TAPE DELAY: un filtro che si apre e si chiude dentro le ripetizioni (2/8/32 battute).
-- + MIEI SAMPLE: scegli una cartella con i tuoi WAV/AIFF/FLAC. Se nel nome c'è la
-  tonalità (es. "Cm7", "F#min") il plugin la riconosce, altrimenti C3 = altezza originale.
+- SPRING: tre modelli. TANK = tre molle corte con il classico "drip";
+  LONG = molle più lunghe, coda più grande; MK1 = la prima versione del plugin
+  (i progetti salvati prima della v0.4 si riaprono con MK1, quindi suonano identici).
+- ROUTING: apre il pannello ORDINE EFFETTI. Trascina i blocchi o usa le frecce per
+  scegliere l'ordine di DUB FILTER, PHASER, FLANGER, TAPE DELAY, SPRING e TAPE SAT.
+  Con il filtro al primo posto lavora su ogni colpo; più avanti nella catena lavora
+  su tutto il mix, eco comprese. L'ordine si salva nei preset e nei progetti.
+- + MY SAMPLES (+ MIEI SAMPLE): scegli una cartella con i tuoi WAV/AIFF/FLAC. La cartella
+  resta memorizzata per tutti i progetti. Se nel nome del file c'è l'accordo
+  (es. "Cm7", "F#min") il plugin riconosce la tonalità, altrimenti C3 = altezza originale.
+- LANGUAGE (in basso a destra): EN IT DE ES FR JP. La scelta resta memorizzata.
 
-Font: Press Start 2P e VT323 (SIL Open Font License).
+Font: Press Start 2P, VT323 e DotGothic16 (SIL Open Font License 1.1).

@@ -1,8 +1,12 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "Lang.h"
 #include "BinaryData.h"
 
 using APVTS = juce::AudioProcessorValueTreeState;
+
+static bool orderFromString (const juce::String& str, std::array<int, PaffettiProcessor::numFx>& o);
+static juce::String orderToString (const std::array<int, PaffettiProcessor::numFx>& o);
 
 // ======================= voce =======================
 void StabVoice::start (std::shared_ptr<SampleData> s, int n, float velocity, double hostRate, float tune,
@@ -59,7 +63,7 @@ void StabVoice::render (float* L, float* R, int n, const FilterFrame& ff, int lf
         if (ip > len - 256) e *= (float) juce::jlimit (0.0, 1.0, (len - pos) / 256.0);
         float l = herm (sl, ip), r = herm (srp, ip);
 
-        if (! ff.bypass)
+        if (! ff.bypass && ff.perVoice)
         {
             fEnv *= fEnvCoef;
             if ((ctr++ & 15) == 0)
@@ -169,6 +173,8 @@ APVTS::ParameterLayout PaffettiProcessor::createLayout()
     add (std::make_unique<P> (juce::ParameterID { "low", 1 }, "Low", juce::NormalisableRange<float> (-12.0f, 12.0f), 0.0f, A().withStringFromValueFunction (db)));
     add (std::make_unique<P> (juce::ParameterID { "high", 1 }, "High", juce::NormalisableRange<float> (-12.0f, 12.0f), 0.0f, A().withStringFromValueFunction (db)));
     add (std::make_unique<P> (juce::ParameterID { "volume", 1 }, "Volume", juce::NormalisableRange<float> (-36.0f, 6.0f), -3.0f, A().withStringFromValueFunction (db)));
+    // aggiunto nella 0.4 (per questo il numero di versione 2): modello della molla
+    add (std::make_unique<C> (juce::ParameterID { "spType", 2 }, "Spring Model", juce::StringArray { "TANK", "LONG", "MK1" }, 0));
     return l;
 }
 
@@ -176,7 +182,22 @@ PaffettiProcessor::PaffettiProcessor()
     : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "PARAMS", createLayout())
 {
+    for (int i = 0; i < numFx; ++i) fxOrder[(size_t) i] = i;
+
+    // impostazioni globali: valgono per ogni progetto e ogni nuova istanza del plugin
+    juce::PropertiesFile::Options opt;
+    opt.applicationName = "Paffetti Dub Chords";
+    opt.folderName = "Black Loops" + juce::String (juce::File::getSeparatorString()) + "Paffetti Dub Chords";
+    opt.filenameSuffix = ".settings";
+    opt.osxLibrarySubFolder = "Application Support";
+    settings = std::make_unique<juce::PropertiesFile> (opt);
+    lang::set (lang::fromCode (settings->getValue ("language", "en")));
+    auto uf = settings->getValue ("userFolder");
+    if (uf.isNotEmpty() && juce::File::isAbsolutePath (uf) && juce::File (uf).isDirectory())
+        library.setUserFolder (juce::File (uf));
+
     loadPresetList();
+    loadUserPresets();
     // si apre sulla prima categoria (MANGO) e sul primo stab
     auto& cats = library.getCategories();
     if (! cats.isEmpty())
@@ -198,6 +219,8 @@ void PaffettiProcessor::prepareToPlay (double rate, int block)
     lfoBuf.assign ((size_t) juce::jmax (block, 4096), 0.0f);
     sweepBuf.assign ((size_t) juce::jmax (block, 4096), 0.0f);
     phaser.prepare (rate); flanger.prepare (rate); tape.prepare (rate); spring.prepare (rate);
+    tank.prepare (rate, 0); tankLong.prepare (rate, 1);
+    springWasOn = false; lastSpringModel = -1;
     for (auto& f : lowShelf) f.reset();
     for (auto& f : highShelf) f.reset();
     lastLow = lastHigh = 999;
@@ -232,6 +255,7 @@ FilterFrame PaffettiProcessor::makeFrame()
     f.lfo = lfoBuf.data();
     // filtro tutto aperto e senza modulazioni: passa il sample com'è
     f.bypass = (f.mode == 0 && f.cutoff >= 19000.0f && f.envOct < 0.01f && f.lfoOct < 0.01f && f.reso < 0.05f);
+    f.perVoice = fxOrder[0].load() == fxFilter;
     return f;
 }
 
@@ -274,6 +298,9 @@ void PaffettiProcessor::handleMidi (const juce::MidiMessage& m)
             for (auto& v : voices) if (v.age < oldest->age) oldest = &v;
             oldest->stop (false); target = oldest;
         }
+        busTriggerVel = m.getFloatVelocity();
+        ++notesPlayed;
+        busTrigger = true;
         target->age = ++voiceCounter;
         target->start (s, m.getNoteNumber(), m.getFloatVelocity(), sr, apvts.getRawParameterValue ("tune")->load(), currentEnv(), makeFrame());
         lastNote = m.getNoteNumber();
@@ -374,6 +401,14 @@ void PaffettiProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
         juce::uint64 newest = 0;
         for (auto& v : voices) if (v.isActive() && v.age >= newest && ! frame.bypass) { newest = v.age; fcShow = v.lastCutoff; }
         displayCutoff = fcShow;
+        // cursori per lo schermino: le 4 voci più recenti
+        std::array<const StabVoice*, 4> top { nullptr, nullptr, nullptr, nullptr };
+        for (auto& v : voices)
+            if (v.isActive())
+                for (int k = 0; k < 4; ++k)
+                    if (top[(size_t) k] == nullptr || v.age > top[(size_t) k]->age)
+                    { for (int j = 3; j > k; --j) top[(size_t) j] = top[(size_t) (j - 1)]; top[(size_t) k] = &v; break; }
+        for (int k = 0; k < 4; ++k) playheads[k] = top[(size_t) k] != nullptr ? top[(size_t) k]->getProgress() : -1.0f;
     }
 
     auto lfoRate = [&] (const char* syncId, const char* divId, const char* hzId, juce::StringArray divs)
@@ -391,40 +426,89 @@ void PaffettiProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
         }
     };
 
-    if (g ("phMix") > 0.001f)
-    {
-        syncPhase (phaser.lfo, "phSync", "phDiv", lfoDivisions());
-        int st = (int) g ("phStages"); int stages = st == 0 ? 4 : (st == 1 ? 8 : 12);
-        phaser.process (L, R, n, stages, lfoRate ("phSync", "phDiv", "phHz", lfoDivisions()), g ("phDepth"), g ("phFeed"), g ("phMix"));
-    }
-    if (g ("flMix") > 0.001f)
-    {
-        syncPhase (flanger.lfo, "flSync", "flDiv", lfoDivisions());
-        flanger.process (L, R, n, lfoRate ("flSync", "flDiv", "flHz", lfoDivisions()), g ("flDepth"), g ("flFeed"), g ("flMix"));
-    }
+    // catena effetti nell'ordine scelto nel pannello ROUTING
+    std::array<int, numFx> order;
+    for (int i = 0; i < numFx; ++i) order[(size_t) i] = fxOrder[(size_t) i].load();
+    if (busTrigger.exchange (false)) busFilter.trigger (frame, busTriggerVel, sr);
 
-    // tape delay: sempre in funzione (le code continuano anche abbassando il mix)
+    for (int slot = 0; slot < numFx; ++slot)
     {
-        double secs = g ("dlySync") > 0.5f ? divToBeats (delayDivisions()[(int) g ("dlyDiv")]) * 60.0 / bpm : g ("dlyMs") / 1000.0;
-        tape.process (L, R, n, (float) (secs * sr), g ("dlyFeed"), g ("dlyWow"), g ("dlyTone"), g ("dlyMix"), g ("dlyPing") > 0.5f,
-                      g ("dlySweep"), sweepBuf.data());
-    }
-
-    if (g ("spMix") > 0.001f) spring.process (L, R, n, g ("spDecay"), g ("spMix"));
-
-    // saturazione nastro + fruscio
-    float sat = g ("sat"), hs = g ("hiss");
-    if (sat > 0.001f || hs > 0.001f)
-    {
-        float drive = 1.0f + sat * 5.0f, norm = 1.0f / std::tanh (drive * 0.7f);
-        for (int i = 0; i < n; ++i)
+        switch (order[(size_t) slot])
         {
-            if (sat > 0.001f)
+            case fxFilter:
+                // il filtro per voce sta già nelle voci; più avanti nella catena lavora sul mix (e sulle ripetizioni)
+                if (slot > 0 && ! frame.bypass)
+                {
+                    busFilter.process (L, R, n, frame, sr);
+                    displayCutoff = busFilter.lastFc;
+                }
+                break;
+
+            case fxPhaser:
+                if (g ("phMix") > 0.001f)
+                {
+                    syncPhase (phaser.lfo, "phSync", "phDiv", lfoDivisions());
+                    int st = (int) g ("phStages"); int stages = st == 0 ? 4 : (st == 1 ? 8 : 12);
+                    phaser.process (L, R, n, stages, lfoRate ("phSync", "phDiv", "phHz", lfoDivisions()), g ("phDepth"), g ("phFeed"), g ("phMix"));
+                }
+                break;
+
+            case fxFlanger:
+                if (g ("flMix") > 0.001f)
+                {
+                    syncPhase (flanger.lfo, "flSync", "flDiv", lfoDivisions());
+                    flanger.process (L, R, n, lfoRate ("flSync", "flDiv", "flHz", lfoDivisions()), g ("flDepth"), g ("flFeed"), g ("flMix"));
+                }
+                break;
+
+            case fxDelay:
             {
-                L[i] = juce::jmap (sat, L[i], std::tanh (drive * 0.7f * L[i] + 0.04f * sat * L[i] * L[i]) * norm * 0.7f);
-                R[i] = juce::jmap (sat, R[i], std::tanh (drive * 0.7f * R[i] + 0.04f * sat * R[i] * R[i]) * norm * 0.7f);
+                // tape delay: sempre in funzione (le code continuano anche abbassando il mix)
+                double secs = g ("dlySync") > 0.5f ? divToBeats (delayDivisions()[(int) g ("dlyDiv")]) * 60.0 / bpm : g ("dlyMs") / 1000.0;
+                tape.process (L, R, n, (float) (secs * sr), g ("dlyFeed"), g ("dlyWow"), g ("dlyTone"), g ("dlyMix"), g ("dlyPing") > 0.5f,
+                              g ("dlySweep"), sweepBuf.data());
+                break;
             }
-            if (hs > 0.001f) { L[i] += hiss[0].next() * hs * 0.006f; R[i] += hiss[1].next() * hs * 0.006f; }
+
+            case fxSpring:
+            {
+                const bool on = g ("spMix") > 0.001f;
+                const int model = (int) g ("spType");
+                if (on)
+                {
+                    // molla appena accesa o modello cambiato: riparte pulita, senza code vecchie
+                    if (! springWasOn || model != lastSpringModel)
+                    {
+                        if (model == springMk1) spring.reset(); else if (model == springLong) tankLong.reset(); else tank.reset();
+                    }
+                    if (model == springMk1)       spring.process (L, R, n, g ("spDecay"), g ("spMix"));
+                    else if (model == springLong) tankLong.process (L, R, n, g ("spDecay"), g ("spMix"));
+                    else                          tank.process (L, R, n, g ("spDecay"), g ("spMix"));
+                }
+                springWasOn = on; lastSpringModel = model;
+                break;
+            }
+
+            case fxTape:
+            {
+                // saturazione nastro + fruscio
+                float sat = g ("sat"), hs = g ("hiss");
+                if (sat > 0.001f || hs > 0.001f)
+                {
+                    float drive = 1.0f + sat * 5.0f, norm = 1.0f / std::tanh (drive * 0.7f);
+                    for (int i = 0; i < n; ++i)
+                    {
+                        if (sat > 0.001f)
+                        {
+                            L[i] = juce::jmap (sat, L[i], std::tanh (drive * 0.7f * L[i] + 0.04f * sat * L[i] * L[i]) * norm * 0.7f);
+                            R[i] = juce::jmap (sat, R[i], std::tanh (drive * 0.7f * R[i] + 0.04f * sat * R[i] * R[i]) * norm * 0.7f);
+                        }
+                        if (hs > 0.001f) { L[i] += hiss[0].next() * hs * 0.006f; R[i] += hiss[1].next() * hs * 0.006f; }
+                    }
+                }
+                break;
+            }
+            default: break;
         }
     }
 
@@ -461,8 +545,15 @@ bool PaffettiProcessor::selectSample (const juce::String& cat, const juce::Strin
 {
     auto* e = library.find (cat, name);
     if (e == nullptr) return false;
-    auto s = library.load (*e);
+    return selectEntry (*e);
+}
+
+bool PaffettiProcessor::selectEntry (const LibraryEntry& entry)
+{
+    const juce::String cat = entry.category, name = entry.name;
+    auto s = library.load (entry);
     if (s == nullptr) return false;
+    selPath = cat == "MY" ? entry.file.getFullPathName() : juce::String();
     {
         const juce::SpinLock::ScopedLockType sl (sampleLock);
         if (current != nullptr) keepAlive.push_back (current);
@@ -483,9 +574,11 @@ void PaffettiProcessor::loadPresetList()
         for (auto& v : *arr)
         {
             Preset p;
+            p.id = v.getProperty ("id", {}).toString();
             p.name = v.getProperty ("name", {}).toString();
             p.category = v.getProperty ("cat", {}).toString();
             p.sample = v.getProperty ("sample", {}).toString();
+            p.fxOrder = v.getProperty ("fxOrder", {}).toString();
             if (auto* obj = v.getProperty ("params", {}).getDynamicObject())
                 p.params = obj->getProperties();
             presets.add (p);
@@ -508,16 +601,154 @@ void PaffettiProcessor::loadPreset (int index)
             r->setValueNotifyingHost (v01);
             r->endChangeGesture();
         }
-    selectSample (p.category, p.sample);
+    bool ok = selectSample (p.category, p.sample);
+    if (! ok && p.category == "MY" && p.samplePath.isNotEmpty() && juce::File (p.samplePath).existsAsFile())
+        selectEntry (Library::entryForFile (juce::File (p.samplePath)));
+    // ogni preset porta il suo ordine effetti (quelli di fabbrica senza indicazione usano l'ordine standard)
+    std::array<int, numFx> o = defaultFxOrder();
+    if (p.fxOrder.isNotEmpty()) orderFromString (p.fxOrder, o);
+    setFxOrder (o);
     presetIndex = index;
     presetModified = false;
     loadingPreset = false;
     ++sampleVersion;
 }
 
+void PaffettiProcessor::saveSetting (const juce::String& key, const juce::String& value)
+{
+    if (settings == nullptr) return;
+    settings->reload();                 // un'altra istanza può aver scritto nel frattempo: non si perde niente
+    settings->setValue (key, value);
+    settings->saveIfNeeded();
+}
+
 void PaffettiProcessor::setUserFolder (const juce::File& f)
 {
     library.setUserFolder (f);
+    saveSetting ("userFolder", f.getFullPathName());
+}
+
+void PaffettiProcessor::setLanguage (int language)
+{
+    lang::set (language);
+    saveSetting ("language", lang::code (lang::get()));
+}
+
+juce::String PaffettiProcessor::fxName (int b)
+{
+    switch (b)
+    {
+        case fxFilter: return "DUB FILTER";
+        case fxPhaser: return "PHASER";
+        case fxFlanger: return "FLANGER";
+        case fxDelay: return "TAPE DELAY";
+        case fxSpring: return "SPRING";
+        case fxTape: return "TAPE SAT";
+        default: return {};
+    }
+}
+
+std::array<int, PaffettiProcessor::numFx> PaffettiProcessor::getFxOrder() const
+{
+    std::array<int, numFx> o;
+    for (int i = 0; i < numFx; ++i) o[(size_t) i] = fxOrder[(size_t) i].load();
+    return o;
+}
+
+static bool validOrder (const std::array<int, PaffettiProcessor::numFx>& o)
+{
+    std::array<bool, PaffettiProcessor::numFx> seen {};
+    for (int v : o) { if (v < 0 || v >= PaffettiProcessor::numFx || seen[(size_t) v]) return false; seen[(size_t) v] = true; }
+    return true;
+}
+
+static juce::String orderToString (const std::array<int, PaffettiProcessor::numFx>& o)
+{
+    juce::StringArray s; for (int v : o) s.add (juce::String (v)); return s.joinIntoString (",");
+}
+
+static bool orderFromString (const juce::String& str, std::array<int, PaffettiProcessor::numFx>& o)
+{
+    auto t = juce::StringArray::fromTokens (str, ",", "");
+    if (t.size() != PaffettiProcessor::numFx) return false;
+    for (int i = 0; i < PaffettiProcessor::numFx; ++i) o[(size_t) i] = t[i].getIntValue();
+    return validOrder (o);
+}
+
+void PaffettiProcessor::setFxOrder (const std::array<int, numFx>& o)
+{
+    if (! validOrder (o)) return;
+    bool filterMoved = (o[0] == fxFilter) != (fxOrder[0].load() == fxFilter);
+    for (int i = 0; i < numFx; ++i) fxOrder[(size_t) i] = o[(size_t) i];
+    if (filterMoved) busFilter.reset();
+    if (! loadingPreset && presetIndex >= 0) presetModified = true;
+}
+
+juce::File PaffettiProcessor::getUserDataFolder() const
+{
+    auto f = settings != nullptr ? settings->getFile().getParentDirectory()
+                                 : juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
+    return f;
+}
+
+void PaffettiProcessor::loadUserPresets()
+{
+    // i preset di fabbrica restano in testa, quelli tuoi in fondo
+    for (int i = presets.size(); --i >= 0;) if (presets[i].user) presets.remove (i);
+    auto dir = getUserDataFolder().getChildFile ("Presets");
+    auto files = dir.findChildFiles (juce::File::findFiles, false, "*.pdcpreset");
+    files.sort();
+    for (auto& f : files)
+    {
+        auto v = juce::JSON::parse (f);
+        if (! v.isObject()) continue;
+        Preset p;
+        p.user = true; p.file = f;
+        p.name = v.getProperty ("name", f.getFileNameWithoutExtension()).toString();
+        p.category = v.getProperty ("cat", {}).toString();
+        p.sample = v.getProperty ("sample", {}).toString();
+        p.samplePath = v.getProperty ("samplePath", {}).toString();
+        p.fxOrder = v.getProperty ("fxOrder", {}).toString();
+        if (auto* obj = v.getProperty ("params", {}).getDynamicObject()) p.params = obj->getProperties();
+        presets.add (p);
+    }
+}
+
+bool PaffettiProcessor::saveUserPreset (const juce::String& rawName)
+{
+    auto name = rawName.trim().substring (0, 40);
+    if (name.isEmpty()) return false;
+    auto dir = getUserDataFolder().getChildFile ("Presets");
+    if (! dir.createDirectory()) return false;
+    juce::DynamicObject::Ptr obj = new juce::DynamicObject(), prm = new juce::DynamicObject();
+    obj->setProperty ("name", name);
+    obj->setProperty ("cat", selCategory);
+    obj->setProperty ("sample", selName);
+    if (selCategory == "MY") obj->setProperty ("samplePath", selPath);
+    obj->setProperty ("fxOrder", orderToString (getFxOrder()));
+    for (auto* p : getParameters())
+        if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (p))
+            prm->setProperty (r->getParameterID(), (double) r->convertFrom0to1 (r->getValue()));
+    obj->setProperty ("params", juce::var (prm.get()));
+    auto safe = juce::File::createLegalFileName (name);
+    auto f = dir.getChildFile (safe + ".pdcpreset");
+    if (! f.replaceWithText (juce::JSON::toString (juce::var (obj.get())))) return false;
+    loadUserPresets();
+    for (int i = 0; i < presets.size(); ++i)
+        if (presets[i].user && presets[i].file == f) { presetIndex = i; presetModified = false; }
+    ++sampleVersion;
+    return true;
+}
+
+bool PaffettiProcessor::deleteUserPreset (int index)
+{
+    if (! juce::isPositiveAndBelow (index, presets.size()) || ! presets[index].user) return false;
+    presets[index].file.deleteFile();
+    if (presetIndex == index) presetIndex = -1;
+    else if (presetIndex > index) --presetIndex;
+    loadUserPresets();
+    ++sampleVersion;
+    return true;
 }
 
 void PaffettiProcessor::getStateInformation (juce::MemoryBlock& dest)
@@ -526,6 +757,13 @@ void PaffettiProcessor::getStateInformation (juce::MemoryBlock& dest)
     state.setProperty ("category", selCategory, nullptr);
     state.setProperty ("sample", selName, nullptr);
     state.setProperty ("userFolder", library.getUserFolder().getFullPathName(), nullptr);
+    state.setProperty ("samplePath", selPath, nullptr);
+    state.setProperty ("fxOrder", orderToString (getFxOrder()), nullptr);
+    state.setProperty ("stateVersion", 4, nullptr);
+    const bool hasPreset = juce::isPositiveAndBelow (presetIndex, presets.size());
+    // il preset si ritrova dal suo identificativo (di fabbrica) o dal nome (i tuoi): i nomi a schermo possono cambiare
+    state.setProperty ("presetId", hasPreset && ! presets[presetIndex].user ? presets[presetIndex].id : juce::String(), nullptr);
+    state.setProperty ("presetName", hasPreset && presets[presetIndex].user ? presets[presetIndex].name : juce::String(), nullptr);
     state.setProperty ("preset", presetIndex, nullptr);
     state.setProperty ("presetModified", presetModified, nullptr);
     if (auto xml = state.createXml()) copyXmlToBinary (*xml, dest);
@@ -543,10 +781,36 @@ void PaffettiProcessor::setStateInformation (const void* data, int size)
         auto nm = state.getProperty ("sample").toString();
         int pi = (int) state.getProperty ("preset", -1);
         bool pm = (bool) state.getProperty ("presetModified", false);
+        // progetti salvati prima della 0.4: la molla resta quella di allora (MK1), così il suono è identico
+        if (! state.hasProperty ("stateVersion"))
+        {
+            bool found = false;
+            for (auto c : state) if (c.getProperty ("id").toString() == "spType") found = true;
+            if (! found)
+            {
+                juce::ValueTree c ("PARAM");
+                c.setProperty ("id", "spType", nullptr);
+                c.setProperty ("value", (float) springMk1, nullptr);
+                state.appendChild (c, nullptr);
+            }
+        }
         apvts.replaceState (state);
         loadingPreset = true;
-        if (cat.isNotEmpty()) selectSample (cat, nm);
+        bool ok = cat.isNotEmpty() && selectSample (cat, nm);
+        auto sp = state.getProperty ("samplePath").toString();
+        if (! ok && cat == "MY" && sp.isNotEmpty() && juce::File (sp).existsAsFile())
+            selectEntry (Library::entryForFile (juce::File (sp)));   // il tuo sample anche se hai cambiato cartella
+        std::array<int, numFx> o = defaultFxOrder();
+        auto os = state.getProperty ("fxOrder").toString();
+        if (os.isNotEmpty()) orderFromString (os, o);
+        setFxOrder (o);
         loadingPreset = false;
+        // il preset si ritrova dall'identificativo o dal nome (l'elenco può cambiare tra una versione e l'altra);
+        // i progetti vecchi hanno solo il numero, e i primi 90 preset non hanno cambiato posto
+        auto pid = state.getProperty ("presetId").toString();
+        auto pn = state.getProperty ("presetName").toString();
+        if (pid.isNotEmpty())     { pi = -1; for (int i = 0; i < presets.size(); ++i) if (! presets[i].user && presets[i].id == pid) { pi = i; break; } }
+        else if (pn.isNotEmpty()) { pi = -1; for (int i = 0; i < presets.size(); ++i) if (presets[i].user && presets[i].name == pn) { pi = i; break; } }
         presetIndex = juce::isPositiveAndBelow (pi, presets.size()) ? pi : -1;
         presetModified = pm;
     }

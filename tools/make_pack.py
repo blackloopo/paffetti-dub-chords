@@ -3,7 +3,7 @@
 import json, struct, sys, os
 src = sys.argv[1] if len(sys.argv) > 1 else 'Samples'
 out = sys.argv[2] if len(sys.argv) > 2 else 'Samples.pdcpak'
-lib = json.load(open(os.path.join(src, 'library.json')))
+lib = json.load(open(os.path.join(src, 'library.json'), encoding='utf-8'))
 blobs = []; off = 0
 for s in lib['samples']:
     data = open(os.path.join(src, s['file']), 'rb').read()

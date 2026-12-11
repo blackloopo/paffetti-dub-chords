@@ -125,11 +125,11 @@ jobs:
           mkdir -p "pkg/Paffetti Dub Chords"
           cp -R "$ART/VST3/Paffetti Dub Chords.vst3" "pkg/Paffetti Dub Chords/"
           cp -R "$ART/AU/Paffetti Dub Chords.component" "pkg/Paffetti Dub Chords/"
-          cp LEGGIMI.txt "pkg/Paffetti Dub Chords/"
+          cp README.txt LEGGIMI.txt "pkg/Paffetti Dub Chords/"
           (cd pkg && ditto -c -k --sequesterRsrc --keepParent "Paffetti Dub Chords" "../Paffetti_Dub_Chords_mac.zip")
           mkdir -p "inst/Paffetti Dub Chords Installer"
           cp "Paffetti Dub Chords Installer.pkg" "inst/Paffetti Dub Chords Installer/"
-          cp installer/LEGGIMI-installer.txt "inst/Paffetti Dub Chords Installer/LEGGIMI.txt"
+          cp installer/README-mac.txt "inst/Paffetti Dub Chords Installer/README.txt"
           (cd inst && ditto -c -k --keepParent "Paffetti Dub Chords Installer" "../Paffetti_Dub_Chords_Installer.zip")
           ls -la *.zip
 
@@ -148,6 +148,11 @@ jobs:
             echo "auval=${{ steps.auval.outcome }} pluginval=${{ steps.pluginval.outcome }} zip=${{ steps.zip.outcome }}"
             echo "installer=${{ steps.pkg.outcome }} prova_installer=${{ steps.pkgtest.outcome }}"
           } > out/esito.txt
+          # GitHub rifiuta i file oltre 100 MB: quelli grossi vengono divisi in pezzi da 90 MB
+          for f in out/*.zip out/*.pdcpak; do
+            [ -f "$f" ] || continue
+            if [ "$(wc -c < "$f")" -gt 95000000 ]; then split -b 90000000 "$f" "$f.part-" && rm "$f"; fi
+          done
           ls -la out
           cd out
           git init -q -b builds-intel

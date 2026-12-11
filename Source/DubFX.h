@@ -3,6 +3,7 @@
 #include <cmath>
 #include <vector>
 #include <array>
+#include "SpringTank.h"
 
 namespace dub
 {
@@ -200,7 +201,7 @@ struct TapeDelay
     }
 };
 
-// ---------------- Riverbero a molla ----------------
+// ---------------- Riverbero a molla MK1 (la prima versione: resta identica per i progetti già salvati) ----------------
 struct Spring
 {
     static constexpr int nAP = 48;
