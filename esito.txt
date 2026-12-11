@@ -1,0 +1,4 @@
+commit ab580b928b83fbeacd3b15c9d8c806bed092f280
+configura=success compila=success firma=success
+auval=success pluginval=success zip=success
+installer=success prova_installer=success
