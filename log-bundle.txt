@@ -1,0 +1,3 @@
+build/PaffettiDubChords_artefacts/Release/VST3/Paffetti Dub Chords.vst3/Contents/Resources/moduleinfo.json
+build/PaffettiDubChords_artefacts/Release/VST3/Paffetti Dub Chords.vst3/Contents/Resources/Samples.pdcpak
+build/PaffettiDubChords_artefacts/Release/VST3/Paffetti Dub Chords.vst3/Contents/x86_64-win/Paffetti Dub Chords.vst3

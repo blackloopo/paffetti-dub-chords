@@ -1,0 +1,73 @@
+MSBuild version 18.12.3-1.26559.12+8df097b6f for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Generating PaffettiDubChords_artefacts/JuceLibraryCode/PaffettiDubChords_resources.rc
+  Building Custom Rule D:/a/paffetti-dub-chords/paffetti-dub-chords/CMakeLists.txt
+  PaffettiDubChords_rc_lib.vcxproj -> D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords_rc_lib.dir\Release\PaffettiDubChords_rc_lib.lib
+  Building Custom Rule D:/a/paffetti-dub-chords/paffetti-dub-chords/CMakeLists.txt
+  Generating juce_binarydata_PDCBinary/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_PDCBinary/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_PDCBinary/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_PDCBinary/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_PDCBinary/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_PDCBinary/JuceLibraryCode/BinaryData.h
+  juce_VST3ManifestHelper.cpp
+  Building Custom Rule D:/a/paffetti-dub-chords/paffetti-dub-chords/CMakeLists.txt
+  BinaryData1.cpp
+  BinaryData2.cpp
+  BinaryData3.cpp
+  BinaryData4.cpp
+  BinaryData5.cpp
+  Generating Code...
+  PDCBinary.vcxproj -> D:\a\paffetti-dub-chords\paffetti-dub-chords\build\Release\PDCBinary.lib
+  Building Custom Rule D:/a/paffetti-dub-chords/paffetti-dub-chords/CMakeLists.txt
+  PluginProcessor.cpp
+  PluginEditor.cpp
+  Library.cpp
+  Lang.cpp
+  PaffettiDubChords_vst3_helper.vcxproj -> D:\a\paffetti-dub-chords\paffetti-dub-chords\build\Release\PaffettiDubChords_vst3_helper.exe
+  juce_audio_processors.cpp
+  juce_audio_processors_ara.cpp
+  juce_audio_processors_lv2_libs.cpp
+  juce_gui_extra.cpp
+D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginProcessor.cpp(13,54): warning C4458: declaration of 'env' hides class member [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+      D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginProcessor.h(109,13):
+      see declaration of 'StabVoice::env'
+  
+D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginEditor.cpp(1015,113): warning C4389: '!=': signed/unsigned mismatch [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginProcessor.cpp(519,81): warning C4305: 'argument': truncation from 'double' to 'NumericType' [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginProcessor.cpp(519,81): warning C4305:         with [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginProcessor.cpp(519,81): warning C4305:         [ [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginProcessor.cpp(519,81): warning C4305:             NumericType=float [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginProcessor.cpp(519,81): warning C4305:         ] [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginProcessor.cpp(520,83): warning C4305: 'argument': truncation from 'double' to 'NumericType' [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginProcessor.cpp(520,83): warning C4305:         with [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginProcessor.cpp(520,83): warning C4305:         [ [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginProcessor.cpp(520,83): warning C4305:             NumericType=float [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+D:\a\paffetti-dub-chords\paffetti-dub-chords\Source\PluginProcessor.cpp(520,83): warning C4305:         ] [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+  juce_gui_basics.cpp
+  juce_graphics.cpp
+  juce_graphics_Harfbuzz.cpp
+D:\a\paffetti-dub-chords\paffetti-dub-chords\JUCE\modules\juce_gui_basics\juce_gui_basics.cpp(61): warning : This version of JUCE does not use the splash screen, the flag JUCE_DISPLAY_SPLASH_SCREEN is ignored [D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords.vcxproj]
+  juce_events.cpp
+  juce_core.cpp
+  juce_core_CompilationTime.cpp
+  juce_data_structures.cpp
+  juce_audio_basics.cpp
+  juce_audio_formats.cpp
+  juce_dsp.cpp
+  juce_graphics_Sheenbidi.c
+  PaffettiDubChords.vcxproj -> D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords_artefacts\Release\Paffetti Dub Chords_SharedCode.lib
+  Building Custom Rule D:/a/paffetti-dub-chords/paffetti-dub-chords/CMakeLists.txt
+  juce_audio_plugin_client_AAX.cpp
+  juce_audio_plugin_client_AAX_utils.cpp
+  juce_audio_plugin_client_ARA.cpp
+  juce_audio_plugin_client_LV2.cpp
+  juce_audio_plugin_client_Standalone.cpp
+  juce_audio_plugin_client_Unity.cpp
+  juce_audio_plugin_client_VST2.cpp
+  juce_audio_plugin_client_VST3.cpp
+  Generating Code...
+     Creating library D:/a/paffetti-dub-chords/paffetti-dub-chords/build/PaffettiDubChords_artefacts/Release/VST3/Paffetti Dub Chords.lib and object D:/a/paffetti-dub-chords/paffetti-dub-chords/build/PaffettiDubChords_artefacts/Release/VST3/Paffetti Dub Chords.exp
+  Generating code
+  Finished generating code
+  PaffettiDubChords_VST3.vcxproj -> D:\a\paffetti-dub-chords\paffetti-dub-chords\build\PaffettiDubChords_artefacts\Release\VST3\Paffetti Dub Chords.vst3\Contents\x86_64-win\Paffetti Dub Chords.vst3
+  removing moduleinfo.json
+  creating D:/a/paffetti-dub-chords/paffetti-dub-chords/build/PaffettiDubChords_artefacts/Release/VST3/Paffetti Dub Chords.vst3
+  Building Custom Rule D:/a/paffetti-dub-chords/paffetti-dub-chords/CMakeLists.txt

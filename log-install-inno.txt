@@ -1,0 +1,52 @@
+﻿2026-12-11 11:43:17.348   Log opened. (Time zone: UTC+00:00)
+2026-12-11 11:43:17.348   Setup version: Inno Setup version 6.7.1
+2026-12-11 11:43:17.348   Original Setup EXE: D:\a\paffetti-dub-chords\paffetti-dub-chords\out-win\Paffetti Dub Chords Setup.exe
+2026-12-11 11:43:17.348   Setup command line: /SL5="$4018A,81869637,893952,D:\a\paffetti-dub-chords\paffetti-dub-chords\out-win\Paffetti Dub Chords Setup.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=install.log
+2026-12-11 11:43:17.348   Windows version: 10.0.26100
+2026-12-11 11:43:17.348   Windows architecture: x64 (64-bit)
+2026-12-11 11:43:17.348   Machine types supported by system: x86 x64
+2026-12-11 11:43:17.348   User privileges: Administrative
+2026-12-11 11:43:17.350   Administrative install mode: Yes
+2026-12-11 11:43:17.350   Install mode root key: HKEY_LOCAL_MACHINE
+2026-12-11 11:43:17.350   64-bit install mode: Yes
+2026-12-11 11:43:17.350   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-11 11:43:17.352   Created protected temporary directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-DUD09M744F.tmp
+2026-12-11 11:43:17.985   Found 0 files to register with RestartManager.
+2026-12-11 11:43:17.996   Starting the installation process.
+2026-12-11 11:43:17.998   Creating directory: C:\Program Files\Common Files\VST3
+2026-12-11 11:43:17.998   Creating directory: C:\Program Files\Common Files\VST3\Paffetti Dub Chords.vst3
+2026-12-11 11:43:17.999   Directory for uninstall files: C:\Program Files\Common Files\VST3\Paffetti Dub Chords.vst3
+2026-12-11 11:43:17.999   Creating new uninstall log: C:\Program Files\Common Files\VST3\Paffetti Dub Chords.vst3\unins000.dat
+2026-12-11 11:43:18.064   -- File entry --
+2026-12-11 11:43:18.064   Dest filename: C:\Program Files\Common Files\VST3\Paffetti Dub Chords.vst3\unins000.exe
+2026-12-11 11:43:18.064   Non-default bitness: 32-bit
+2026-12-11 11:43:18.142   Time stamp of our file: 2026-12-11 11:43:17.126
+2026-12-11 11:43:18.142   Installing the file.
+2026-12-11 11:43:18.158   Successfully installed the file.
+2026-12-11 11:43:18.158   -- File entry --
+2026-12-11 11:43:18.158   Dest filename: C:\Program Files\Common Files\VST3\Paffetti Dub Chords.vst3\Contents\Resources\moduleinfo.json
+2026-12-11 11:43:18.158   Time stamp of our file: 2026-12-11 11:43:00.000
+2026-12-11 11:43:18.158   Installing the file.
+2026-12-11 11:43:18.158   Creating directory: C:\Program Files\Common Files\VST3\Paffetti Dub Chords.vst3\Contents
+2026-12-11 11:43:18.160   Creating directory: C:\Program Files\Common Files\VST3\Paffetti Dub Chords.vst3\Contents\Resources
+2026-12-11 11:43:18.160   Successfully installed the file.
+2026-12-11 11:43:18.160   -- File entry --
+2026-12-11 11:43:18.160   Dest filename: C:\Program Files\Common Files\VST3\Paffetti Dub Chords.vst3\Contents\Resources\Samples.pdcpak
+2026-12-11 11:43:18.160   Time stamp of our file: 2026-12-11 11:43:00.000
+2026-12-11 11:43:18.160   Installing the file.
+2026-12-11 11:43:19.721   Successfully installed the file.
+2026-12-11 11:43:19.721   -- File entry --
+2026-12-11 11:43:19.721   Dest filename: C:\Program Files\Common Files\VST3\Paffetti Dub Chords.vst3\Contents\x86_64-win\Paffetti Dub Chords.vst3
+2026-12-11 11:43:19.721   Time stamp of our file: 2026-12-11 11:42:58.000
+2026-12-11 11:43:19.721   Installing the file.
+2026-12-11 11:43:19.721   Creating directory: C:\Program Files\Common Files\VST3\Paffetti Dub Chords.vst3\Contents\x86_64-win
+2026-12-11 11:43:19.923   Successfully installed the file.
+2026-12-11 11:43:19.923   Saving uninstall information.
+2026-12-11 11:43:19.923   Creating new uninstall key: HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B1E2F7A-3C4D-4E5F-9A8B-B1ACC100D5C1}_is1
+2026-12-11 11:43:19.923   Writing uninstall key values.
+2026-12-11 11:43:19.925   Detected previous non administrative install? No
+2026-12-11 11:43:19.925   Detected previous administrative 32-bit install? No
+2026-12-11 11:43:19.931   Installation process succeeded.
+2026-12-11 11:43:19.931   Need to restart Windows? No
+2026-12-11 11:43:19.933   Deinitializing Setup.
+2026-12-11 11:43:20.257   Log closed.
